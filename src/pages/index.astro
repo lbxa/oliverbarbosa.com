@@ -74,15 +74,13 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
           />
           <dl>
             <div>
-              <dt>4</dt>
+              <dt>2</dt>
               <dd>Major project areas</dd>
             </div>
             <div class="hero-discipline">
               <dt>
-                <span>Geotechnical.</span>
                 <span>Structural.</span>
-                <span>Architectural.</span>
-                <span>Mechanical.</span>
+                <span>Geotechnical.</span>
               </dt>
             </div>
           </dl>
@@ -104,20 +102,52 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
           <li>Remediation option screening</li>
           <li>Structural calculations</li>
           <li>Revit documentation</li>
-          <li>CAD modelling</li>
-          <li>AS:4100, AS:3600, and AS:1684</li>
+          <li>Fusion 360 and Space Gass</li>
+          <li>AS:4100, AS:3600 and AS:1684</li>
           <li>Technical reporting</li>
         </ul>
       </section>
 
       <section class="projects" id="projects" aria-labelledby="projects-title">
         <div class="section-heading">
-          <p class="eyebrow">Selected Work</p>
+          <div class="section-heading-copy">
+            <p class="eyebrow">Selected Work</p>
+            <div class="project-categories" aria-label="Browse projects by category">
+              <button
+                class="project-category"
+                type="button"
+                data-category="structural"
+                aria-label="View structural projects"
+              >
+                <span class="category-label">Structural</span>
+              </button>
+              <button
+                class="project-category"
+                type="button"
+                data-category="geotechnical"
+                aria-label="View geotechnical projects"
+              >
+                <span class="category-label">Geotechnical</span>
+              </button>
+              <button
+                class="project-category"
+                type="button"
+                data-category="other"
+                aria-label="View other projects"
+              >
+                <span class="category-label">Other</span>
+              </button>
+            </div>
+          </div>
           <h2 id="projects-title">Projects</h2>
         </div>
 
-        <article class="project featured">
-          <div class="project-visuals">
+        <article class="project featured" data-categories="geotechnical">
+          <header class="project-heading">
+            <p class="project-type">Environmental and civil design</p>
+            <h3>Contaminated Parramatta Light Rail Yard Solution</h3>
+          </header>
+          <div class="project-visuals" data-project-number="02">
             <p class="gallery-kicker">Take a closer look.</p>
             <div class="project-media project-gallery image-grid">
               <img
@@ -157,8 +187,6 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
             </div>
           </div>
           <div class="project-copy">
-            <p class="project-type">Environmental and civil design</p>
-            <h3>Contaminated Parramatta Light Rail Yard Solution</h3>
             <div class="three-col">
               <div>
                 <h4>What</h4>
@@ -219,8 +247,86 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
           </div>
         </article>
 
-        <article class="project">
-          <div class="project-visuals">
+        <article class="project bridge-project" data-categories="structural">
+          <header class="project-heading">
+            <p class="project-type">Structural design</p>
+            <h3>Oliver's Bridge</h3>
+          </header>
+          <div class="project-visuals" data-project-number="01">
+            <p class="gallery-kicker">Take a closer look.</p>
+            <div
+              class="project-media bridge-media"
+              role="button"
+              tabindex="0"
+              aria-label="Open Oliver's Bridge image gallery"
+            >
+              <img
+                src="/assets/olivers-bridge-concept-1.png"
+                alt="First structural concept for Oliver's Bridge"
+              />
+              <img
+                src="/assets/olivers-bridge-concept-2.png"
+                alt="Second structural concept for Oliver's Bridge"
+              />
+              <div class="bridge-media-overlay">
+                <span>Pedestrian bridge</span>
+                <strong>85 Samantha Riley Drive</strong>
+              </div>
+            </div>
+          </div>
+          <div class="project-copy">
+            <div class="three-col">
+              <div>
+                <h4>What</h4>
+                <ul>
+                  <li>
+                    Identified a local location that needed a pedestrian bridge:
+                    85 Samantha Riley Drive.
+                  </li>
+                  <li>Sketched initial pedestrian bridge designs on paper.</li>
+                  <li>
+                    Developed an initial concept suited to the location, then
+                    designed a second concept that is safer and stronger.
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>How</h4>
+                <ul>
+                  <li>Used Space Gass to design both bridge concepts.</li>
+                  <li>
+                    Applied AS3600 and AS4100 for section design and the
+                    general structural design.
+                  </li>
+                  <li>
+                    Generated Linear Static Analysis and Buckling Analysis.
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4>Result</h4>
+                <ul>
+                  <li>
+                    Achieved structural stability with appropriate sections,
+                    including 200 × 26 EA and 400 × 16 SHS.
+                  </li>
+                  <li>
+                    Conceptualised a needed pedestrian bridge for Samantha
+                    Riley Drive, where pedestrians currently have limited
+                    crossing options.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project" data-categories="other">
+          <header class="project-heading">
+            <p class="project-type">Revit and construction documentation</p>
+            <h3>House and Complex Revit Designs</h3>
+          </header>
+          <div class="project-visuals" data-project-number="03">
             <p class="gallery-kicker">Take a closer look.</p>
             <div class="project-media project-gallery">
               <img
@@ -258,8 +364,6 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
             </div>
           </div>
           <div class="project-copy">
-            <p class="project-type">Revit and construction documentation</p>
-            <h3>House and Complex Revit Designs</h3>
             <div class="three-col">
               <div>
                 <h4>What</h4>
@@ -313,8 +417,12 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
           </div>
         </article>
 
-        <article class="project">
-          <div class="project-visuals">
+        <article class="project" data-categories="other">
+          <header class="project-heading">
+            <p class="project-type">Mechanical prototype and testing</p>
+            <h3>Morphing Airfoil</h3>
+          </header>
+          <div class="project-visuals" data-project-number="04">
             <p class="gallery-kicker">Take a closer look.</p>
             <div class="project-media project-gallery">
               <img
@@ -344,8 +452,6 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
             </div>
           </div>
           <div class="project-copy">
-            <p class="project-type">Mechanical prototype and testing</p>
-            <h3>Morphing Airfoil</h3>
             <div class="three-col">
               <div>
                 <h4>What</h4>
@@ -395,6 +501,11 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
             </div>
           </div>
         </article>
+
+        <button class="back-to-selected-work" type="button" hidden>
+          <span>Back to selected work</span>
+          <span aria-hidden="true">↗</span>
+        </button>
       </section>
 
       <section class="contact" id="contact" aria-labelledby="contact-title">
@@ -432,6 +543,20 @@ const previewImageAlt = "Collage of Oliver Chu Barbosa portfolio project images"
       <div class="lightbox-content">
         <img class="lightbox-image" src="" alt="" />
         <img class="lightbox-legend" src="" alt="" />
+        <div class="bridge-gallery" hidden aria-label="Oliver's Bridge image gallery">
+          <img src="/assets/olivers-bridge-site-1.png" alt="Samantha Riley Drive site view" />
+          <img src="/assets/olivers-bridge-site-2.png" alt="Samantha Riley Drive road view" />
+          <img src="/assets/olivers-bridge-site-3.png" alt="Samantha Riley Drive footpath view" />
+          <img src="/assets/olivers-bridge-site-4.png" alt="Samantha Riley Drive crossing view" />
+          <img src="/assets/olivers-bridge-analysis-1.png" alt="Bridge analysis model result one" />
+          <img src="/assets/olivers-bridge-analysis-2.png" alt="Bridge analysis model result two" />
+          <img src="/assets/olivers-bridge-design-1.png" alt="Bridge structural design elevation" />
+          <img src="/assets/olivers-bridge-design-2.png" alt="Bridge truss design elevation" />
+          <img src="/assets/olivers-bridge-detail-1.png" alt="Bridge structural connection detail" />
+          <img src="/assets/olivers-bridge-detail-2.png" alt="Bridge ramp and railing detail" />
+          <img src="/assets/olivers-bridge-concept-1.png" alt="First structural concept for Oliver's Bridge" />
+          <img src="/assets/olivers-bridge-concept-2.png" alt="Second structural concept for Oliver's Bridge" />
+        </div>
       </div>
     </div>
 

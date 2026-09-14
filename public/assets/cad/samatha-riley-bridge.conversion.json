@@ -1,0 +1,1080 @@
+{
+  "source": "samatha-riley-bridge.dxf",
+  "sourceSha256": "91871f4dc342926a6442f7d8faab21e3368496c3781403d407ae0a17a7c8c92d",
+  "output": "samatha-riley-bridge.wrl",
+  "outputSha256": "82d5c6505a38579fbf9022f15994d0a12815a05afefc460b322f58df1e75b6ba",
+  "tools": {
+    "FreeCAD": "1.1.3",
+    "ezdxf": "1.4.4",
+    "InventorLoaderCommit": "e94bdf5e29052a0dc7ce6fdf755e956ae507caec"
+  },
+  "sourceUnits": "metres",
+  "sourceUp": "Z",
+  "worldTransform": "(x, y, z) -> (x, z, -y)",
+  "linearDeflectionMetres": 0.005,
+  "angularDeflectionRadians": 0.25,
+  "coordinatePrecisionMetres": 0.001,
+  "sourceEntityCounts": {
+    "3DSOLID": 55,
+    "ARC": 36,
+    "CIRCLE": 6,
+    "LINE": 240,
+    "POINT": 42
+  },
+  "excludedConstructionEntities": {
+    "ARC": 36,
+    "CIRCLE": 6,
+    "LINE": 240,
+    "POINT": 42
+  },
+  "bodyCount": 55,
+  "faceCount": 587,
+  "triangleCount": 34510,
+  "parts": [
+    {
+      "handle": "84",
+      "sourceFaces": 94,
+      "convertedFaces": 94,
+      "sourceLoops": 114,
+      "convertedWires": 114,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 2324,
+      "sourceBoundsMetres": [
+        -22.0,
+        -1.0,
+        2.6,
+        -2.0,
+        1.0,
+        2.8
+      ]
+    },
+    {
+      "handle": "8F",
+      "sourceFaces": 16,
+      "convertedFaces": 16,
+      "sourceLoops": 18,
+      "convertedWires": 18,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 696,
+      "sourceBoundsMetres": [
+        -2.0,
+        -9.5,
+        -6.73594513500575e-14,
+        -1.5,
+        9.5295615234375,
+        2.8
+      ]
+    },
+    {
+      "handle": "90",
+      "sourceFaces": 20,
+      "convertedFaces": 20,
+      "sourceLoops": 20,
+      "convertedWires": 20,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 140,
+      "sourceBoundsMetres": [
+        -4.0,
+        -9.5,
+        -5.911716255413424e-14,
+        -1.995,
+        9.5295615234375,
+        2.8
+      ]
+    },
+    {
+      "handle": "91",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -12.25,
+        -1.0,
+        0.0,
+        -11.75,
+        1.0,
+        2.6
+      ]
+    },
+    {
+      "handle": "92",
+      "sourceFaces": 43,
+      "convertedFaces": 43,
+      "sourceLoops": 56,
+      "convertedWires": 48,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 4110,
+      "sourceBoundsMetres": [
+        -2.125,
+        -9.52498828125,
+        0.0,
+        -2.075,
+        9.57498828125,
+        3.77499951171875
+      ]
+    },
+    {
+      "handle": "93",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 732,
+      "sourceBoundsMetres": [
+        -4.0,
+        1.0,
+        -7.855754573229474e-27,
+        -2.0,
+        9.55,
+        2.85
+      ]
+    },
+    {
+      "handle": "94",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 732,
+      "sourceBoundsMetres": [
+        -4.0,
+        -9.55,
+        -5.911716255413424e-14,
+        -2.0,
+        -1.0,
+        2.85
+      ]
+    },
+    {
+      "handle": "95",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -5.0,
+        -1.5,
+        2.8,
+        -4.0,
+        -0.8,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "96",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -8.75,
+        0.8,
+        2.8,
+        -7.75,
+        1.5,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "97",
+      "sourceFaces": 11,
+      "convertedFaces": 11,
+      "sourceLoops": 11,
+      "convertedWires": 11,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 80,
+      "sourceBoundsMetres": [
+        -5.0,
+        -1.0,
+        2.8,
+        -2.0,
+        1.0,
+        2.85
+      ]
+    },
+    {
+      "handle": "98",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -8.75,
+        -1.5,
+        2.8,
+        -7.75,
+        -0.8,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "99",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -12.5,
+        -1.5,
+        2.8,
+        -11.5,
+        -0.8,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "9A",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -12.5,
+        0.8,
+        2.8,
+        -11.5,
+        1.5,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "9B",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -5.0,
+        0.8,
+        2.8,
+        -4.0,
+        1.5,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "9C",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -19.0,
+        -0.8,
+        2.8,
+        -5.0,
+        0.8,
+        2.85
+      ]
+    },
+    {
+      "handle": "9D",
+      "sourceFaces": 16,
+      "convertedFaces": 16,
+      "sourceLoops": 18,
+      "convertedWires": 18,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 702,
+      "sourceBoundsMetres": [
+        -22.5,
+        -9.5,
+        -6.73594513500575e-14,
+        -22.0,
+        9.5295615234375,
+        2.8
+      ]
+    },
+    {
+      "handle": "9E",
+      "sourceFaces": 20,
+      "convertedFaces": 20,
+      "sourceLoops": 20,
+      "convertedWires": 20,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 140,
+      "sourceBoundsMetres": [
+        -22.005,
+        -9.5,
+        -5.911716255413424e-14,
+        -20.0,
+        9.5295615234375,
+        2.8
+      ]
+    },
+    {
+      "handle": "9F",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 724,
+      "sourceBoundsMetres": [
+        -22.0,
+        1.0,
+        -7.855754573229474e-27,
+        -20.0,
+        9.55,
+        2.85
+      ]
+    },
+    {
+      "handle": "A0",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 724,
+      "sourceBoundsMetres": [
+        -22.0,
+        -9.55,
+        -5.911716255413424e-14,
+        -20.0,
+        -1.0,
+        2.85
+      ]
+    },
+    {
+      "handle": "A1",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -20.0,
+        -1.5,
+        2.8,
+        -19.0,
+        -0.8,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "A2",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -16.25,
+        0.8,
+        2.8,
+        -15.25,
+        1.5,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "A3",
+      "sourceFaces": 11,
+      "convertedFaces": 11,
+      "sourceLoops": 11,
+      "convertedWires": 11,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 80,
+      "sourceBoundsMetres": [
+        -22.0,
+        -1.0,
+        2.8,
+        -19.0,
+        1.0,
+        2.85
+      ]
+    },
+    {
+      "handle": "A4",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -16.25,
+        -1.5,
+        2.8,
+        -15.25,
+        -0.8,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "A5",
+      "sourceFaces": 8,
+      "convertedFaces": 8,
+      "sourceLoops": 8,
+      "convertedWires": 8,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 20,
+      "sourceBoundsMetres": [
+        -20.0,
+        0.8,
+        2.8,
+        -19.0,
+        1.5,
+        5.6063076171875
+      ]
+    },
+    {
+      "handle": "A6",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -20.0,
+        -1.17718798828125,
+        3.725011962890625,
+        -4.0,
+        -1.1272354736328125,
+        3.774988037109375
+      ]
+    },
+    {
+      "handle": "A7",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -20.0,
+        1.12718798828125,
+        3.725011962890625,
+        -4.0,
+        1.177140625,
+        3.774988037109375
+      ]
+    },
+    {
+      "handle": "A8",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -4.0,
+        -1.17718798828125,
+        3.725011962890625,
+        -3.9,
+        -1.1272354736328125,
+        3.774988037109375
+      ]
+    },
+    {
+      "handle": "A9",
+      "sourceFaces": 17,
+      "convertedFaces": 17,
+      "sourceLoops": 21,
+      "convertedWires": 18,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 2028,
+      "sourceBoundsMetres": [
+        -4.0,
+        1.12718798828125,
+        0.0,
+        -3.875,
+        9.57498828125,
+        3.774990234375
+      ]
+    },
+    {
+      "handle": "AA",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -20.1,
+        1.12718798828125,
+        3.725011962890625,
+        -20.0,
+        1.177140625,
+        3.774988037109375
+      ]
+    },
+    {
+      "handle": "AB",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 798,
+      "sourceBoundsMetres": [
+        -20.1,
+        -1.17718798828125,
+        3.725,
+        -20.0,
+        -1.12718798828125,
+        3.775
+      ]
+    },
+    {
+      "handle": "AC",
+      "sourceFaces": 1,
+      "convertedFaces": 1,
+      "sourceLoops": 0,
+      "convertedWires": 1,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 1258,
+      "sourceBoundsMetres": [
+        -3.92490478515625,
+        1.12718798828125,
+        3.725,
+        -3.87509521484375,
+        1.1770928955078126,
+        3.775
+      ]
+    },
+    {
+      "handle": "AD",
+      "sourceFaces": 17,
+      "convertedFaces": 17,
+      "sourceLoops": 21,
+      "convertedWires": 18,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 2032,
+      "sourceBoundsMetres": [
+        -4.0,
+        -9.57498828125,
+        0.0,
+        -3.875,
+        -1.12718798828125,
+        3.774990234375
+      ]
+    },
+    {
+      "handle": "AE",
+      "sourceFaces": 14,
+      "convertedFaces": 14,
+      "sourceLoops": 17,
+      "convertedWires": 15,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 1848,
+      "sourceBoundsMetres": [
+        -20.125,
+        1.146996337890625,
+        0.0,
+        -20.075,
+        9.57498828125,
+        3.77444287109375
+      ]
+    },
+    {
+      "handle": "AF",
+      "sourceFaces": 11,
+      "convertedFaces": 11,
+      "sourceLoops": 16,
+      "convertedWires": 11,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 3094,
+      "sourceBoundsMetres": [
+        -21.925,
+        -9.52498828125,
+        0.0,
+        -21.875,
+        9.57498828125,
+        3.77499951171875
+      ]
+    },
+    {
+      "handle": "B0",
+      "sourceFaces": 20,
+      "convertedFaces": 20,
+      "sourceLoops": 23,
+      "convertedWires": 21,
+      "closed": true,
+      "valid": true,
+      "sewn": true,
+      "triangles": 3662,
+      "sourceBoundsMetres": [
+        -20.125,
+        -9.57498828125,
+        0.0,
+        -20.075,
+        -1.1271881103515624,
+        3.775
+      ]
+    },
+    {
+      "handle": "B1",
+      "sourceFaces": 1,
+      "convertedFaces": 1,
+      "sourceLoops": 0,
+      "convertedWires": 1,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 1258,
+      "sourceBoundsMetres": [
+        -3.92490478515625,
+        -1.17718798828125,
+        3.725,
+        -3.87509521484375,
+        -1.127283203125,
+        3.775
+      ]
+    },
+    {
+      "handle": "B2",
+      "sourceFaces": 1,
+      "convertedFaces": 1,
+      "sourceLoops": 0,
+      "convertedWires": 1,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 1258,
+      "sourceBoundsMetres": [
+        -20.124904296875,
+        1.12718798828125,
+        3.725,
+        -20.075095703125,
+        1.1770928955078126,
+        3.775
+      ]
+    },
+    {
+      "handle": "B3",
+      "sourceFaces": 43,
+      "convertedFaces": 43,
+      "sourceLoops": 56,
+      "convertedWires": 48,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 4102,
+      "sourceBoundsMetres": [
+        -21.925,
+        -9.52498828125,
+        0.0,
+        -21.875,
+        9.57498828125,
+        3.77499951171875
+      ]
+    },
+    {
+      "handle": "B4",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -3.925,
+        -1.1788583984375,
+        2.55,
+        -3.87504736328125,
+        -1.1288822021484375,
+        3.75
+      ]
+    },
+    {
+      "handle": "B5",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -3.925,
+        1.1280118408203126,
+        2.55,
+        -3.87504736328125,
+        1.1779881591796875,
+        3.75
+      ]
+    },
+    {
+      "handle": "B6",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -20.124953125,
+        -1.1788583984375,
+        2.55,
+        -20.075,
+        -1.1288822021484375,
+        3.75
+      ]
+    },
+    {
+      "handle": "B7",
+      "sourceFaces": 3,
+      "convertedFaces": 3,
+      "sourceLoops": 4,
+      "convertedWires": 3,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 200,
+      "sourceBoundsMetres": [
+        -20.124953125,
+        1.1280118408203126,
+        2.55,
+        -20.075,
+        1.1779881591796875,
+        3.75
+      ]
+    },
+    {
+      "handle": "B8",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -19.0,
+        -1.16174169921875,
+        2.8,
+        -5.0,
+        -0.87,
+        3.69306494140625
+      ]
+    },
+    {
+      "handle": "B9",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -19.0,
+        0.87,
+        2.8,
+        -5.0,
+        1.16174169921875,
+        3.69306494140625
+      ]
+    },
+    {
+      "handle": "C4",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -4.75,
+        1.0159735717773437,
+        4.96609619140625,
+        -4.25,
+        1.2303363037109376,
+        5.34975
+      ]
+    },
+    {
+      "handle": "C5",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -4.75,
+        1.0150672607421876,
+        4.96567333984375,
+        -4.25,
+        1.1850208740234376,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "C6",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -8.5,
+        1.0150672607421876,
+        4.96567333984375,
+        -8.0,
+        1.1850208740234376,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "C7",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -16.0,
+        1.0150672607421876,
+        4.96567333984375,
+        -15.5,
+        1.1850208740234376,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "C8",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -12.25,
+        1.0150672607421876,
+        4.96567333984375,
+        -11.75,
+        1.1850208740234376,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "C9",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -19.75,
+        1.0150672607421876,
+        4.96567333984375,
+        -19.25,
+        1.1850208740234376,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "CA",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -4.75,
+        -1.1850208740234376,
+        4.96567333984375,
+        -4.25,
+        -1.0150672607421876,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "CB",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -8.5,
+        -1.1850208740234376,
+        4.96567333984375,
+        -8.0,
+        -1.0150672607421876,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "CC",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -16.0,
+        -1.1850208740234376,
+        4.96567333984375,
+        -15.5,
+        -1.0150672607421876,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "CD",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -12.25,
+        -1.1850208740234376,
+        4.96567333984375,
+        -11.75,
+        -1.0150672607421876,
+        5.328619140625
+      ]
+    },
+    {
+      "handle": "CE",
+      "sourceFaces": 6,
+      "convertedFaces": 6,
+      "sourceLoops": 6,
+      "convertedWires": 6,
+      "closed": true,
+      "valid": true,
+      "sewn": false,
+      "triangles": 12,
+      "sourceBoundsMetres": [
+        -19.75,
+        -1.1850208740234376,
+        4.96567333984375,
+        -19.25,
+        -1.0150672607421876,
+        5.328619140625
+      ]
+    }
+  ]
+}

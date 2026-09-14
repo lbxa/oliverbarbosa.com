@@ -1,88 +1,96 @@
 # Oliver Chu Barbosa
 
-Civil engineering portfolio website for Oliver Chu Barbosa, an undergraduate civil engineering student at UNSW.
+Interactive civil engineering portfolio for Oliver Chu Barbosa, an undergraduate at UNSW. A Next.js and React desktop lets visitors open, move, resize, and compare project windows. The compositor was adapted from Lattice; all portfolio copy and project images come from the original Astro site archived in `v1/`.
 
-The site presents Oliver's selected engineering work across geotechnical, structural, architectural, environmental, and mechanical design projects. It is built as a static Astro site and includes responsive project galleries with an image lightbox.
+## Development
 
-## Live Site
-
-https://oliverbarbosa.com
-
-## Portfolio Content
-
-The portfolio currently includes:
-
-- Contaminated Parramatta Light Rail Yard Solution: remediation option screening, concrete water tank design, retaining wall concepts, and bored pile foundation design.
-- House and Complex Revit Designs: residential and community-building Revit models, documentation sheets, plans, elevations, schedules, and takeoffs.
-- Morphing Airfoil: CAD modelling, compliant mechanism design, Arduino-driven testing, and wind tunnel validation.
-
-Key capability areas shown on the site include remediation option screening, structural calculations, Revit documentation, CAD modelling, Australian Standards work, and technical reporting.
-
-## Tech Stack
-
-- Astro
-- Static HTML, CSS, and JavaScript
-- Public assets served from `public/assets`
-- Open Graph and Twitter card metadata for link previews
-
-## Local Development
-
-This project uses Bun and requires Node.js `>=22.12.0`.
+Use Bun 1.3.14 and Node.js >=22.19.0.
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the local development server shown in the terminal, usually:
+Open the URL printed by Next.js (usually http://localhost:3000).
 
-```txt
-http://localhost:4321
-```
-
-## Build
+## Verification and Preview
 
 ```sh
-bun run build
+bun run verify       # ESLint and TypeScript, generating Next route types first
+bun run test         # Compositor, icon-layout, and CAD geometry checks
+bun run verify:full  # Lint, types, tests, and production build
+bun run start        # Preview an existing out/ build with Wrangler
+bun run preview      # Build, then preview at http://localhost:8787
+bun run deploy:dry-run # Build and validate packaging without publishing
 ```
 
-The static site is generated into `dist/`.
+This app uses `output: "export"`. `bun run build` produces `out/`; `next start` is not compatible with this output mode. Fonts are bundled locally in `app/fonts/`, with their licenses, so builds do not fetch fonts from Google.
 
-To preview the production build locally:
+## Performance and SEO
+
+`dev` and `build` prepare responsive WebP images with Sharp. Originals remain in
+`public/assets/`; generated images in `public/assets/optimized/` are ignored by
+Git. A static Next.js image loader selects the appropriate width. The wallpaper
+uses lossless WebP, and the browser fonts use checked-in WOFF2 files.
+
+Tailwind scans application folders only, and Next inlines the small stylesheet.
+Fingerprinted scripts and fonts use immutable caching. Only the desktop font is
+preloaded, leaving bandwidth for the preview and startup code. React hydrates the
+prerendered desktop through a Suspense boundary; project galleries and CAD load
+when opened. On phones, wallpaper
+downloads and animation wait until the desktop becomes visible behind its windows.
+The sitemap includes the canonical homepage and gallery images. Robots, social
+cards, canonical metadata, and Person/WebSite/ProfilePage/project JSON-LD are
+generated from the portfolio content. Missing routes retain HTTP 404 and `noindex`.
+
+With the production preview running, use Node.js >=22.19 and installed Chrome:
 
 ```sh
-bun run preview
+bun run audit:lighthouse
+# Optional: audit a different production URL or run one diagnostic pair
+bun run audit:lighthouse --url=https://oliverbarbosa.com/ --runs=1
 ```
 
-## Cloudflare Workers Deployment
+The default runs three standard mobile audits and three standard desktop audits,
+each with a fresh Chrome profile. It saves HTML/JSON reports and `summary.json`
+under `output/lighthouse/`, and fails if any of the four category scores is below
+100. Run against a completed production build with other heavy work stopped;
+the script keeps Lighthouse's standard throttling and scoring.
 
-The site is configured for Cloudflare Workers static assets in `wrangler.jsonc`.
+## Content Map
 
-```sh
-bun run deploy:dry-run
-bun run deploy
-```
+- `content/site.ts`: identity, welcome/about copy, capabilities, contact details, and metadata.
+- `content/projects.ts`: the four engineering projects, What/How/Result sections, images, and legends.
+- `public/assets/`: the original 38 portfolio images, copied without changes from `v1/public/assets/`.
+- `components/windows/`: welcome, about/contact, project content, and image viewer.
+- `components/cad/`, `content/cad.ts`: CAD viewer and desktop document definition.
+- `components/desktop/`: window state, placement, dragging, resizing, and icon layout.
+- `components/chrome/`, `components/sky/`, `app/globals.css`: desktop appearance.
+- `app/`: page composition and metadata routes, including personal JSON-LD, sitemap, robots, and `llms.txt`.
+- `v1/`: archived Astro source and assets; excluded from the current app's lint/type checks.
 
-The Worker name is `oliverbarbosa`, and the Worker serves the Astro build output from `dist/`.
+See [CONTEXT.md](CONTEXT.md) for migration details and asset provenance.
 
-## Project Structure
+## CAD Application
 
-```txt
-public/
-  assets/          Portfolio images and project gallery assets
-  favicon.ico
-  favicon.svg
-  script.js        Lightbox behavior
-  styles.css       Site styling
-src/
-  pages/
-    index.astro    Homepage markup and metadata
-```
+Open `samatha-riley-bridge.dxf` on the desktop, or select **Open in CAD** in the
+**Samatha Riley Bridge** project window, to inspect the bridge in a movable,
+resizable CAD window. Drag to orbit, right-drag (or select Pan) to pan, and scroll/pinch
+to zoom. The view cube and Views menu provide standard orientations. Fit (`F`)
+restores framing; Grid and Wireframe toggle display modes. Cursor coordinates
+use the source drawing's metres and Z-up axes. The DXF button downloads the
+original drawing. The window's **Controls** menu lists gestures and shortcuts:
+with the model focused, `O` selects Orbit, `P` selects Pan, `F` fits, `+`/`−`
+zoom, `G` toggles the grid, and `W` toggles wireframe. Arrow keys pan;
+Shift + arrows orbit.
 
-## Notes
+This first application is a viewer. It preserves its camera while collapsed
+and releases its WebGL resources when closed. Three.js loads only when opened.
+The checked-in WRL comes from all 55 DXF solid bodies; see
+[scripts/CAD.md](scripts/CAD.md) to regenerate it and verify its provenance.
 
-The link preview image is configured in `src/pages/index.astro` using Open Graph metadata and points to:
+## Deployment
 
-```txt
-https://oliverbarbosa.com/assets/portfolio-collage.jpg
-```
+`wrangler.jsonc` targets the `oliverbarbosa` Worker and `oliverbarbosa.com`, serving `out/` as static assets. After authenticating with Cloudflare, publish with `bun run deploy`. No database, server runtime, or application environment variables are required.
+
+Before publishing, check project opening, drag/resize, mobile navigation, every gallery image and legend, keyboard opening and Escape closing, and contact links.

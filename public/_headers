@@ -1,0 +1,21 @@
+# Cloudflare Workers Static Assets header rules.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+# Next copies everything in public/ into out/, which is the asset directory
+# wrangler.jsonc uploads.
+
+# Next exports this generated PNG without a file extension.
+/opengraph-image
+  Content-Type: image/png
+
+# Next fingerprints these URLs, so repeat visits can reuse them permanently.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Keep the workers.dev deployment out of search results so it cannot compete
+# with the canonical custom domain for the same content.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

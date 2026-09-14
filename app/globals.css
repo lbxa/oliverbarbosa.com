@@ -1,0 +1,258 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* The archive and agent documentation are not application styles. */
+@source "./";
+@source "../components";
+@source "../content";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --chrome: #e8e5de;
+  --chrome-dark: #d4d0c8;
+  --chrome-ink: #1a1815;
+  --chrome-dim: #686357;
+  --bevel-light: #ffffff;
+  --bevel-dark: #a8a49a;
+  --outline: #26231e;
+  --select: #2f5ec4;
+  /* shadcn/ui's semantic tokens, bound to the desktop palette above rather
+     than left on its default greys. Theming at this layer — instead of
+     overriding classNames per component — is what keeps anything added later
+     with `shadcn add` looking like the rest of the desktop, and keeps the
+     generated components close enough to upstream that `add --diff` still
+     works when they change. */
+  --background: var(--chrome);
+  --foreground: var(--chrome-ink);
+  --card: var(--chrome);
+  --card-foreground: var(--chrome-ink);
+  --popover: var(--chrome);
+  --popover-foreground: var(--chrome-ink);
+  --primary: var(--select);
+  --primary-foreground: var(--bevel-light);
+  --secondary: var(--chrome-dark);
+  --secondary-foreground: var(--chrome-ink);
+  --muted: var(--chrome-dark);
+  --muted-foreground: var(--chrome-dim);
+  /* Selection blue: this is what a hovered/highlighted menu item lands on. */
+  --accent: var(--select);
+  --accent-foreground: var(--bevel-light);
+  --destructive: #a4342b;
+  --border: var(--outline);
+  --input: var(--outline);
+  --ring: var(--select);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  /* Nothing on a 1998 desktop is rounded. */
+  --radius: 0rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+@theme inline {
+  --color-chrome: var(--chrome);
+  --color-chrome-dark: var(--chrome-dark);
+  --color-chrome-ink: var(--chrome-ink);
+  --color-chrome-dim: var(--chrome-dim);
+  --color-bevel-light: var(--bevel-light);
+  --color-bevel-dark: var(--bevel-dark);
+  --color-outline: var(--outline);
+  --color-select: var(--select);
+  --font-pixel: var(--font-pixel-chrome), "Courier New", monospace;
+  /* Restored: init rewrote this to a self-referential `var(--font-sans)`,
+     which resolves to nothing because no :root rule defines it. */
+  --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  --font-heading: var(--font-pixel-chrome), "Courier New", monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Raised chrome (buttons, window frames, menu bar). */
+@utility bevel-out {
+  box-shadow:
+    inset 1px 1px 0 var(--bevel-light),
+    inset -1px -1px 0 var(--bevel-dark);
+}
+
+/* Sunken chrome (pressed buttons, wells). */
+@utility bevel-in {
+  box-shadow:
+    inset 1px 1px 0 var(--bevel-dark),
+    inset -1px -1px 0 var(--bevel-light);
+}
+
+/* Focused title bar texture. */
+@utility pinstripes {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    color-mix(in srgb, var(--chrome-ink) 12%, transparent) 2px,
+    color-mix(in srgb, var(--chrome-ink) 12%, transparent) 3px
+  );
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #70a4e0;
+  color: var(--chrome-ink);
+  overflow: hidden; /* the desktop IS the viewport; windows scroll internally */
+}
+
+/* --- Sky ---------------------------------------------------------------- */
+
+.pixel-sky {
+  overflow: hidden;
+  background: #70a4e0;
+}
+
+.pixel-sky::before {
+  position: absolute;
+  inset: -24px;
+  content: "";
+  background: url("/pixel-sky.webp") center / cover no-repeat;
+  image-rendering: pixelated;
+  animation: pixel-sky-drift 72s steps(36, end) infinite alternate;
+  will-change: transform;
+}
+
+/* Mobile windows cover the wallpaper completely. Load and animate it only
+   when closing those windows reveals the desktop; the compact 404 stays open. */
+@media (width < 640px) {
+  [data-wallpaper-covered] .pixel-sky::before {
+    display: none;
+  }
+}
+
+@keyframes pixel-sky-drift {
+  from {
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    transform: translate3d(18px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-sky::before {
+    animation: none;
+  }
+}
+
+/* --- Window body & retro scrollbars ------------------------------------- */
+
+.window-body {
+  border-top: 1px solid var(--bevel-light);
+}
+
+.retro-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--chrome-dark) var(--chrome);
+}
+
+.retro-scroll::-webkit-scrollbar {
+  width: 14px;
+}
+
+.retro-scroll::-webkit-scrollbar-track {
+  background: var(--chrome);
+  border-left: 1px solid var(--outline);
+}
+
+.retro-scroll::-webkit-scrollbar-thumb {
+  background: var(--chrome-dark);
+  border: 1px solid var(--outline);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

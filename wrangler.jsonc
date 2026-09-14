@@ -1,14 +1,15 @@
+// Cloudflare Workers deployment: serves the static export in ./out
+// (produced by `bun run build`) as a Static Assets-only Worker.
+// Deploy with `bun run deploy` (`bunx wrangler login`
+// once, or set CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID in CI).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "oliverbarbosa",
-  "compatibility_date": "2026-06-15",
+  "compatibility_date": "2026-08-26",
   "assets": {
-    "directory": "./dist"
+    "directory": "./out",
+    // Next emits out/404.html; serve it with HTTP 404 for unknown paths.
+    "not_found_handling": "404-page"
   },
-  "routes": [
-    {
-      "pattern": "oliverbarbosa.com",
-      "custom_domain": true
-    }
-  ]
+  "routes": [{ "pattern": "oliverbarbosa.com", "custom_domain": true }]
 }

@@ -38,11 +38,15 @@ export function useMarquee(
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const marqueeRef = useRef<HTMLDivElement | null>(null);
   const active = useRef(false);
+  const cancelActive = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelActive.current?.(), [enabled]);
 
   // Escape clears the selection, matching Finder.
   useEffect(() => {
     if (selected.size === 0) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || active.current || document.querySelector('dialog:modal, [role="menu"]') ||
+        (e.target instanceof HTMLElement && e.target.closest("[data-window-id]"))) return;
       if (e.key === "Escape") setSelected(new Set());
     };
     window.addEventListener("keydown", onKey);
@@ -78,7 +82,13 @@ export function useMarquee(
     let current = new Set<string>();
 
     const target = e.currentTarget;
-    target.setPointerCapture(e.pointerId);
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      active.current = false;
+      setSelected(selected);
+      return;
+    }
 
     const paintFrame = () => {
       const box = marqueeRef.current;
@@ -103,6 +113,7 @@ export function useMarquee(
     };
 
     const onMove = (ev: globalThis.PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
       lastX = ev.clientX;
       lastY = ev.clientY;
       if (!started && (Math.abs(lastX - originX) > MOVE_SLOP || Math.abs(lastY - originY) > MOVE_SLOP)) {
@@ -116,18 +127,48 @@ export function useMarquee(
         });
       }
     };
-    const finish = () => {
+    const cleanup = () => {
       cancelAnimationFrame(raf);
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", finish);
-      target.removeEventListener("pointercancel", finish);
+      target.removeEventListener("pointercancel", onCancel);
+      target.removeEventListener("lostpointercapture", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("resize", cancel);
       active.current = false;
+      cancelActive.current = null;
+      if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
       if (marqueeRef.current) marqueeRef.current.style.display = "none";
-      // The selection itself persists after release.
+    };
+    const cancel = () => {
+      cleanup();
+      setSelected(selected);
+    };
+    const onCancel = (event: globalThis.PointerEvent) => {
+      if (event.pointerId === e.pointerId) cancel();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    };
+    const finish = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== e.pointerId) return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (started) paintFrame();
+      cleanup();
     };
     target.addEventListener("pointermove", onMove);
     target.addEventListener("pointerup", finish);
-    target.addEventListener("pointercancel", finish);
+    target.addEventListener("pointercancel", onCancel);
+    target.addEventListener("lostpointercapture", onCancel);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("blur", cancel);
+    window.addEventListener("resize", cancel);
+    cancelActive.current = cancel;
   };
 
   return {

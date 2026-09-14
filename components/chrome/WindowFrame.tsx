@@ -2,6 +2,7 @@
 
 import {
   useRef,
+  useLayoutEffect,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -39,19 +40,36 @@ export function WindowFrame({
   children,
 }: WindowFrameProps) {
   const nodeRef = useRef<HTMLElement | null>(null);
+  const lastContentFocus = useRef<HTMLElement | null>(null);
+  const maximized = win.presentation.mode === "maximized";
   const gestures = useWindowGestures({
     id: win.id,
     nodeRef,
     placement: win.placement,
-    enabled: gesturesEnabled,
+    enabled: gesturesEnabled && !win.minimized && !maximized,
     dispatch,
   });
+  // Commands from chrome supersede any uncommitted pointer preview.
+  const request: DesktopDispatch = (action) => {
+    gestures.cancel?.();
+    dispatch(action);
+  };
 
   // Below the 640px breakpoint gestures (and with them the collapse widget)
   // are hidden, so a window collapsed on desktop before the viewport shrank
   // must render expanded — otherwise it's stuck as full-screen empty chrome
   // with no control able to restore it.
   const effectiveCollapsed = win.collapsed && gesturesEnabled;
+
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (!focused || win.minimized || !node) return;
+    const current = document.activeElement;
+    if (current instanceof HTMLElement && node.contains(current) && current.checkVisibility()) return;
+    const previous = lastContentFocus.current;
+    const target = previous?.isConnected && previous.checkVisibility() ? previous : node;
+    target.focus({ preventScroll: true });
+  }, [focused, win.minimized, effectiveCollapsed]);
 
   // Keyboard resizing from the grip: arrows nudge by 16px (Shift: 64px);
   // the reducer clamps to min sizes and the viewport like any gesture.
@@ -64,13 +82,34 @@ export function WindowFrame({
       ArrowUp: [0, -step],
     }[e.key];
     const node = nodeRef.current;
-    if (!delta || !node) return;
+    if (!delta || !node || maximized || !gesturesEnabled) return;
     e.preventDefault();
     const r = node.getBoundingClientRect();
-    dispatch({
+    request({
       type: "SET_RECT",
       id: win.id,
       rect: { x: r.x, y: r.y, w: r.width + delta[0], h: r.height + delta[1] },
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
+  };
+
+  const onTitleKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget || !gesturesEnabled) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      request({ type: "TOGGLE_MAXIMIZE", id: win.id, viewport: { width: window.innerWidth, height: window.innerHeight } });
+      return;
+    }
+    if (maximized) return;
+    const step = e.shiftKey ? 64 : 16;
+    const delta = { ArrowRight: [step, 0], ArrowLeft: [-step, 0], ArrowDown: [0, step], ArrowUp: [0, -step] }[e.key];
+    const node = nodeRef.current;
+    if (!delta || !node) return;
+    e.preventDefault();
+    const r = node.getBoundingClientRect();
+    const size = win.placement.mode === "rect" ? win.placement.rect : win.placement.size;
+    request({ type: "SET_RECT", id: win.id,
+      rect: { x: r.x + delta[0], y: r.y + delta[1], w: size.w, h: size.h },
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
   };
@@ -99,9 +138,19 @@ export function WindowFrame({
       ref={nodeRef}
       role="dialog"
       aria-label={title}
+      tabIndex={-1}
+      hidden={win.minimized}
+      inert={win.minimized || (!gesturesEnabled && !focused)}
       data-window-id={win.id}
+      data-active={focused}
+      data-minimized={win.minimized}
+      data-maximized={maximized}
       style={style}
-      onPointerDown={() => dispatch({ type: "FOCUS", id: win.id })}
+      onPointerDownCapture={() => dispatch({ type: "FOCUS", id: win.id })}
+      onFocusCapture={(event) => {
+        if (event.target.closest(".window-body")) lastContentFocus.current = event.target;
+        dispatch({ type: "FOCUS", id: win.id });
+      }}
       className={`fixed left-0 top-0 flex flex-col rounded-[2px] border border-outline bg-chrome bevel-out ${
         focused
           ? "shadow-[2px_3px_0_rgba(15,25,46,0.35)]"
@@ -121,27 +170,38 @@ export function WindowFrame({
             title={title}
             focused={focused}
             collapsed={effectiveCollapsed}
-            onClose={() => dispatch({ type: "CLOSE", id: win.id })}
-            onToggleCollapse={() => dispatch({ type: "TOGGLE_COLLAPSE", id: win.id })}
+            maximized={maximized}
+            movable={gesturesEnabled}
+            onMinimize={() => request({ type: "MINIMIZE", id: win.id })}
+            onToggleMaximize={() => request({ type: "TOGGLE_MAXIMIZE", id: win.id, viewport: { width: window.innerWidth, height: window.innerHeight } })}
+            onClose={() => request({ type: "CLOSE", id: win.id })}
+            onToggleCollapse={() => request({ type: "TOGGLE_COLLAPSE", id: win.id })}
             onPointerDown={gestures.onTitlePointerDown}
+            onKeyDown={onTitleKeyDown}
             onDoubleClick={
               gesturesEnabled
-                ? () => dispatch({ type: "TOGGLE_COLLAPSE", id: win.id })
+                ? () => request({ type: "TOGGLE_MAXIMIZE", id: win.id, viewport: { width: window.innerWidth, height: window.innerHeight } })
                 : undefined
             }
           />
         </ContextMenuTrigger>
         <ContextMenuContent aria-label={`${title} window actions`}>
           <ContextMenuGroup>
+            <ContextMenuItem onClick={() => request({ type: "MINIMIZE", id: win.id })}>
+              Minimize
+            </ContextMenuItem>
+            <ContextMenuItem disabled={!gesturesEnabled} onClick={() => request({ type: "TOGGLE_MAXIMIZE", id: win.id, viewport: { width: window.innerWidth, height: window.innerHeight } })}>
+              {maximized ? "Restore Size" : "Maximize"}
+            </ContextMenuItem>
             <ContextMenuItem
               disabled={!gesturesEnabled}
-              onClick={() => dispatch({ type: "TOGGLE_COLLAPSE", id: win.id })}
+              onClick={() => request({ type: "TOGGLE_COLLAPSE", id: win.id })}
             >
               {effectiveCollapsed ? "Expand" : "Collapse"}
             </ContextMenuItem>
             <ContextMenuItem
               onClick={() =>
-                dispatch({
+                request({
                   type: "CLEAN_UP",
                   viewport: { width: window.innerWidth, height: window.innerHeight },
                 })
@@ -152,27 +212,25 @@ export function WindowFrame({
           </ContextMenuGroup>
           <ContextMenuSeparator />
           <ContextMenuGroup>
-            <ContextMenuItem onClick={() => dispatch({ type: "CLOSE", id: win.id })}>
+            <ContextMenuItem onClick={() => request({ type: "CLOSE", id: win.id })}>
               Close Window
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => dispatch({ type: "CLOSE_ALL" })}>
+            <ContextMenuItem onClick={() => request({ type: "CLOSE_ALL" })}>
               Close All Windows
             </ContextMenuItem>
           </ContextMenuGroup>
         </ContextMenuContent>
       </ContextMenu>
-      {(!effectiveCollapsed || win.kind === "cad") && (
-        <div hidden={effectiveCollapsed} className="window-body retro-scroll relative min-h-0 flex-1 overflow-y-auto bg-white">
-          {children}
-        </div>
-      )}
-      {!effectiveCollapsed && gesturesEnabled && (
+      <div hidden={effectiveCollapsed} className="window-body retro-scroll relative min-h-0 flex-1 overflow-y-auto bg-white">
+        {children}
+      </div>
+      {!effectiveCollapsed && gesturesEnabled && !maximized && (
         <button
           type="button"
           aria-label={`Resize ${title} window (arrow keys, Shift for larger steps)`}
           onPointerDown={gestures.onGripPointerDown}
           onKeyDown={onGripKeyDown}
-          className="absolute bottom-0 right-0 size-4 cursor-nwse-resize touch-none border-l border-t border-outline bg-chrome bevel-out focus-visible:outline-2 focus-visible:outline-select"
+          className="absolute bottom-0 right-0 size-6 cursor-nwse-resize touch-none border-l border-t border-outline bg-chrome bevel-out focus-visible:outline-2 focus-visible:outline-select"
         />
       )}
     </section>

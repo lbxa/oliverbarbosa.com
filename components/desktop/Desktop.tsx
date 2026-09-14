@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { DesktopIcon } from "@/components/chrome/DesktopIcon";
 import { CadGlyph, DocGlyph, FolderGlyph } from "@/components/chrome/glyphs";
@@ -26,6 +26,7 @@ import { desktopReducer, initialDesktopState } from "./desktopReducer";
 import { useIconDrag } from "./useIconDrag";
 import { useMarquee } from "./useMarquee";
 import { useIsMobile } from "./useIsMobile";
+import { useDesktopFocus } from "./useDesktopFocus";
 import type { ReactNode } from "react";
 import type { Size, Viewport, WindowKind, WindowState } from "./types";
 
@@ -117,6 +118,8 @@ function viewport(): Viewport {
 
 export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcome" | "not-found" }) {
   const [state, dispatch] = useReducer(desktopReducer, initialWindow, initialDesktopState);
+  const rootRef = useRef<HTMLElement | null>(null);
+  const focus = useDesktopFocus(rootRef, state.activeId, dispatch);
   const isMobile = useIsMobile();
   const [iconEls] = useState(() => new Map<string, HTMLButtonElement>());
   const { selected, marqueeRef, onBackgroundPointerDown, selectOnly } =
@@ -143,7 +146,8 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
     };
   }, []);
 
-  const open = (kind: WindowKind, projectId?: string) =>
+  const open = (kind: WindowKind, projectId?: string) => {
+    focus.rememberLauncher();
     dispatch({
       type: "OPEN",
       kind,
@@ -154,8 +158,9 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
           : SIZES[kind],
       viewport: viewport(),
     });
+  };
 
-  const focusedId = state.order.at(-1);
+  const focusedId = state.activeId;
 
   const openIcon = (id: string) => {
     if (id === "welcome") open("welcome");
@@ -181,9 +186,14 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
 
   return (
     <main
+      ref={rootRef}
+      tabIndex={-1}
       className="fixed inset-0 overflow-hidden"
-      data-wallpaper-covered={state.order.some((id) => state.windows[id].kind !== "not-found") || undefined}
+      data-wallpaper-covered={Object.values(state.windows).some((win) => !win.minimized && win.kind !== "not-found") || undefined}
       onPointerDown={onBackgroundPointerDown}
+      onFocusCapture={(event) => {
+        if (event.target.closest("[data-icon]")) dispatch({ type: "FOCUS_DESKTOP" });
+      }}
     >
       <h1 className="sr-only">{initialWindow === "not-found" ? "404 — Page not found" : site.name}</h1>
       {/* The trigger wraps only the backdrop, not the whole desktop. Windows
@@ -191,7 +201,10 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
           window text still gets the browser's own copy/paste menu — taking
           that away to show a desktop menu would be hostile. */}
       <ContextMenu>
-        <ContextMenuTrigger className="fixed inset-0">
+        <ContextMenuTrigger className="fixed inset-0" onPointerDown={() => {
+          dispatch({ type: "FOCUS_DESKTOP" });
+          rootRef.current?.focus({ preventScroll: true });
+        }}>
           <Sky />
         </ContextMenuTrigger>
         <ContextMenuContent aria-label="Desktop actions">
@@ -223,6 +236,13 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
       <MenuBar
         siteName={site.shortName}
         hasWindows={state.order.length > 0}
+        activeId={focusedId}
+        windows={Object.values(state.windows).map((win) => ({ id: win.id, title: titleOf(win), minimized: win.minimized }))}
+        onActivate={(id) => dispatch({ type: "FOCUS", id })}
+        onMinimize={() => { if (focusedId) dispatch({ type: "MINIMIZE", id: focusedId }); }}
+        onToggleMaximize={() => { if (focusedId) dispatch({ type: "TOGGLE_MAXIMIZE", id: focusedId, viewport: viewport() }); }}
+        onCycle={(direction) => dispatch({ type: "CYCLE", direction })}
+        onShowDesktop={() => dispatch({ type: "SHOW_DESKTOP" })}
         onAbout={() => open("about")}
         onCloseTop={() => {
           if (focusedId) dispatch({ type: "CLOSE", id: focusedId });
@@ -321,15 +341,17 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 hidden border border-select bg-select/20"
       />
-      {state.order.map((id, index) => {
-        const win = state.windows[id];
+      {/* Mount order is stable. Moving existing DOM frames on activation resets
+          browser-owned scroll and selection even when their React keys survive. */}
+      {Object.values(state.windows).map((win) => {
+        const id = win.id;
         return (
           <WindowFrame
             key={id}
             win={win}
             title={titleOf(win)}
             focused={id === focusedId}
-            zIndex={10 + index}
+            zIndex={10 + state.order.indexOf(id)}
             gesturesEnabled={!isMobile}
             dispatch={dispatch}
           >

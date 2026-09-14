@@ -12,7 +12,7 @@ import { flushSync } from "react-dom";
 import { useIsMobile } from "@/components/desktop/useIsMobile";
 import { MarkGlyph } from "./glyphs";
 
-type MenuItemSpec = { label: string; disabled?: boolean; onSelect: () => void };
+type MenuItemSpec = { label: string; disabled?: boolean; shortcut?: string; onSelect: () => void };
 
 type MenuSpec = {
   id: string;
@@ -25,6 +25,13 @@ type MenuSpec = {
 type MenuBarProps = {
   siteName: string;
   hasWindows: boolean;
+  activeId: string | null;
+  windows: readonly { id: string; title: string; minimized: boolean }[];
+  onActivate: (id: string) => void;
+  onMinimize: () => void;
+  onToggleMaximize: () => void;
+  onCycle: (direction: 1 | -1) => void;
+  onShowDesktop: () => void;
   onAbout: () => void;
   onCloseTop: () => void;
   onCloseAll: () => void;
@@ -45,6 +52,13 @@ function enabledItems(root: HTMLElement | null): HTMLButtonElement[] {
 export function MenuBar({
   siteName,
   hasWindows,
+  activeId,
+  windows,
+  onActivate,
+  onMinimize,
+  onToggleMaximize,
+  onCycle,
+  onShowDesktop,
   onAbout,
   onCloseTop,
   onCloseAll,
@@ -88,8 +102,24 @@ export function MenuBar({
       ariaLabel: "File",
       hideOnMobile: true,
       items: [
-        { label: "Close Window", disabled: !hasWindows, onSelect: onCloseTop },
+        { label: "Close Window", disabled: !activeId, onSelect: onCloseTop },
         { label: "Close All", disabled: !hasWindows, onSelect: onCloseAll },
+      ],
+    },
+    {
+      id: "window",
+      label: "Window",
+      ariaLabel: "Window",
+      items: [
+        { label: "Minimize Window", shortcut: "Alt+Shift+M", disabled: !activeId, onSelect: onMinimize },
+        ...(!isMobile ? [{ label: "Maximize / Restore", disabled: !activeId, onSelect: onToggleMaximize }] : []),
+        { label: "Next Window", shortcut: "Alt+`", disabled: !windows.some((win) => !win.minimized), onSelect: () => onCycle(1) },
+        { label: "Previous Window", shortcut: "Alt+Shift+`", disabled: !windows.some((win) => !win.minimized), onSelect: () => onCycle(-1) },
+        { label: "Show Desktop", shortcut: "Alt+Shift+D", disabled: !hasWindows, onSelect: onShowDesktop },
+        ...windows.map((win) => ({
+          label: `${win.id === activeId ? "✓ " : ""}${win.title}${win.minimized ? " (minimized)" : ""}`,
+          onSelect: () => onActivate(win.id),
+        })),
       ],
     },
     {
@@ -184,7 +214,7 @@ export function MenuBar({
     if (!rootRef.current?.contains(e.relatedTarget as Node)) setOpenId(null);
   };
 
-  const effectiveTabStop = isMobile ? 0 : tabStop;
+  const effectiveTabStop = isMobile && menus[tabStop]?.hideOnMobile ? 0 : tabStop;
 
   return (
     <nav
@@ -228,13 +258,14 @@ export function MenuBar({
               <ul
                 role="menu"
                 aria-label={menu.ariaLabel}
-                className="absolute left-0 top-full min-w-44 border border-outline bg-chrome bevel-out py-1 shadow-[2px_3px_0_rgba(15,25,46,0.35)]"
+                className="absolute left-0 top-full max-h-[calc(100dvh-28px)] min-w-44 max-w-[calc(100vw-64px)] overflow-y-auto border border-outline bg-chrome bevel-out py-1 shadow-[2px_3px_0_rgba(15,25,46,0.35)]"
               >
                 {menu.items.map((item) => (
                   <li key={item.label} role="none">
                     <button
                       type="button"
                       role="menuitem"
+                      aria-label={item.label}
                       disabled={item.disabled}
                       tabIndex={-1}
                       onClick={() => {
@@ -246,9 +277,10 @@ export function MenuBar({
                         item.onSelect();
                       }}
                       onKeyDown={(e) => onItemKeyDown(e, index)}
-                      className={`block w-full px-4 py-1 text-left text-chrome-ink enabled:hover:bg-select enabled:hover:text-white disabled:text-chrome-dim ${focusRing}`}
+                      className={`flex w-full items-center justify-between gap-4 px-4 py-1 text-left text-chrome-ink enabled:hover:bg-select enabled:hover:text-white disabled:text-chrome-dim ${focusRing}`}
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {item.shortcut && <kbd className="whitespace-nowrap text-xs">{item.shortcut}</kbd>}
                     </button>
                   </li>
                 ))}

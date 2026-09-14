@@ -1,11 +1,9 @@
-import type { Dispatch } from "react";
-
 export type WindowKind = "welcome" | "about" | "project" | "cad" | "not-found";
 
-export type Point = { x: number; y: number };
-export type Rect = { x: number; y: number; w: number; h: number };
-export type Size = { w: number; h: number };
-export type Viewport = { width: number; height: number };
+export type Point = Readonly<{ x: number; y: number }>;
+export type Rect = Readonly<{ x: number; y: number; w: number; h: number }>;
+export type Size = Readonly<{ w: number; h: number }>;
+export type Viewport = Readonly<{ width: number; height: number }>;
 
 /**
  * Windows opened before hydration (the welcome window) are CSS-centered so
@@ -13,30 +11,32 @@ export type Viewport = { width: number; height: number };
  * committed gesture/action converts them to absolute rects.
  */
 export type Placement =
-  | { mode: "centered"; size: Size }
-  | { mode: "rect"; rect: Rect };
+  | Readonly<{ mode: "centered"; size: Size }>
+  | Readonly<{ mode: "rect"; rect: Rect }>;
 
-export type WindowState = {
+export type WindowState = Readonly<{
   id: string;
   kind: WindowKind;
   projectId?: string;
   placement: Placement;
   collapsed: boolean;
-};
+  minimized: boolean;
+  presentation: Readonly<{ mode: "normal" }> | Readonly<{ mode: "maximized"; restore: Placement }>;
+}>;
 
-export type DesktopState = {
-  windows: Record<string, WindowState>;
-  order: string[]; // z-order; last entry is topmost and focused
-};
-
-export type DesktopAction =
+export type DesktopAction = Readonly<
   | { type: "OPEN"; kind: WindowKind; projectId?: string; size: Size; viewport: Viewport }
   | { type: "CLOSE"; id: string }
   | { type: "CLOSE_ALL" }
   | { type: "FOCUS"; id: string }
+  | { type: "FOCUS_DESKTOP" }
+  | { type: "CYCLE"; direction: 1 | -1 }
+  | { type: "MINIMIZE"; id: string }
+  | { type: "SHOW_DESKTOP" }
+  | { type: "TOGGLE_MAXIMIZE"; id: string; viewport: Viewport }
   | { type: "SET_RECT"; id: string; rect: Rect; viewport: Viewport }
   | { type: "TOGGLE_COLLAPSE"; id: string }
   | { type: "CLEAN_UP"; viewport: Viewport }
-  | { type: "CLAMP_ALL"; viewport: Viewport };
+  | { type: "CLAMP_ALL"; viewport: Viewport }>;
 
-export type DesktopDispatch = Dispatch<DesktopAction>;
+export type DesktopDispatch = (action: DesktopAction) => void;

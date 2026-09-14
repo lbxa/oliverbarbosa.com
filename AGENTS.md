@@ -15,6 +15,7 @@ Use Bun 1.3.14 and Node.js >=22.19.0.
 - `bun run verify`: ESLint, Next route-type generation, and TypeScript.
 - `bun run test`: run Bun compositor, icon-layout, and CAD tests.
 - `bun run verify:full`: run verification, tests, and a production build.
+- `bun run verify:windows`: run Chrome window regressions against Next dev (requires agent-browser >=0.31.1).
 - `bun run audit:lighthouse`: audit the production preview three times per device profile; require four 100 scores.
 - `bun run start`: preview an existing `out/` export with Wrangler.
 - `bun run preview`: build and start the static preview.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { clampRect } from "./geometry";
 import type { DesktopDispatch, Placement, Size, Viewport } from "./types";
 
@@ -13,6 +13,7 @@ export type WindowGestureArgs = {
 };
 
 export type WindowGestures = {
+  cancel?: () => void;
   onTitlePointerDown?: (e: ReactPointerEvent<HTMLElement>) => void;
   onGripPointerDown?: (e: ReactPointerEvent<HTMLElement>) => void;
 };
@@ -41,6 +42,11 @@ export function useWindowGestures({
   dispatch,
 }: WindowGestureArgs): WindowGestures {
   const active = useRef(false);
+  const cancelActive = useRef<(() => void) | null>(null);
+
+  // A hidden/closed window or an external placement change ends ownership of
+  // the pointer. Never leave listeners or speculative pixels behind.
+  useEffect(() => () => cancelActive.current?.(), [enabled, placement]);
 
   if (!enabled) return {};
 
@@ -62,6 +68,12 @@ export function useWindowGestures({
     e.preventDefault();
 
     const start = node.getBoundingClientRect();
+    const originalStyle = {
+      left: node.style.left, top: node.style.top,
+      marginLeft: node.style.marginLeft, marginTop: node.style.marginTop,
+      marginRight: node.style.marginRight, marginBottom: node.style.marginBottom,
+      transform: node.style.transform, width: node.style.width, height: node.style.height,
+    };
     const originX = e.clientX;
     const originY = e.clientY;
     let dx = 0;
@@ -80,7 +92,12 @@ export function useWindowGestures({
     let moved = false;
 
     const target = e.currentTarget;
-    target.setPointerCapture(e.pointerId);
+    try {
+      target.setPointerCapture(e.pointerId);
+    } catch {
+      active.current = false;
+      return;
+    }
 
     const paintFrame = () => {
       if (!normalized) {
@@ -97,6 +114,7 @@ export function useWindowGestures({
       onFrame(dx, dy, start);
     };
     const onMove = (ev: globalThis.PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
       dx = ev.clientX - originX;
       dy = ev.clientY - originY;
       if (!moved && (Math.abs(dx) > MOVE_SLOP || Math.abs(dy) > MOVE_SLOP)) {
@@ -110,12 +128,42 @@ export function useWindowGestures({
         });
       }
     };
-    const finish = () => {
+    const cleanup = () => {
       cancelAnimationFrame(raf);
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerup", finish);
-      target.removeEventListener("pointercancel", finish);
+      target.removeEventListener("pointercancel", onCancel);
+      target.removeEventListener("lostpointercapture", onCancel);
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("resize", cancel);
+      window.removeEventListener("keydown", onKey, true);
+      node.removeEventListener("focusout", onFocusOut);
       active.current = false;
+      cancelActive.current = null;
+      if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
+    };
+    const cancel = () => {
+      cleanup();
+      if (normalized) Object.assign(node.style, originalStyle);
+    };
+    const onCancel = (event: globalThis.PointerEvent) => {
+      if (event.pointerId === e.pointerId) cancel();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (!(event.relatedTarget instanceof Node) || !node.contains(event.relatedTarget)) cancel();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    };
+    const finish = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== e.pointerId) return;
+      dx = event.clientX - originX;
+      dy = event.clientY - originY;
+      moved ||= Math.abs(dx) > MOVE_SLOP || Math.abs(dy) > MOVE_SLOP;
+      cleanup();
       if (moved) {
         // Paint the final sub-frame delta synchronously before committing:
         // without this, a release between rAF ticks leaves the node at the
@@ -128,7 +176,13 @@ export function useWindowGestures({
     };
     target.addEventListener("pointermove", onMove);
     target.addEventListener("pointerup", finish);
-    target.addEventListener("pointercancel", finish);
+    target.addEventListener("pointercancel", onCancel);
+    target.addEventListener("lostpointercapture", onCancel);
+    window.addEventListener("blur", cancel);
+    window.addEventListener("resize", cancel);
+    window.addEventListener("keydown", onKey, true);
+    node.addEventListener("focusout", onFocusOut);
+    cancelActive.current = cancel;
   };
 
   const onTitlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
@@ -180,5 +234,5 @@ export function useWindowGestures({
     );
   };
 
-  return { onTitlePointerDown, onGripPointerDown };
+  return { onTitlePointerDown, onGripPointerDown, cancel: () => cancelActive.current?.() };
 }

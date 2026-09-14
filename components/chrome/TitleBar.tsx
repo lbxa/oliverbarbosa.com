@@ -1,15 +1,20 @@
 "use client";
 
-import type { MouseEventHandler, PointerEventHandler } from "react";
+import type { KeyboardEventHandler, MouseEventHandler, PointerEventHandler } from "react";
 
 type TitleBarProps = {
   title: string;
   focused: boolean;
   collapsed: boolean;
+  maximized: boolean;
+  movable: boolean;
+  onMinimize: () => void;
+  onToggleMaximize: () => void;
   onClose: () => void;
   onToggleCollapse: () => void;
   onPointerDown?: PointerEventHandler<HTMLElement>;
   onDoubleClick?: MouseEventHandler<HTMLElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
 };
 
 const widgetClass =
@@ -36,15 +41,22 @@ export function TitleBar({
   title,
   focused,
   collapsed,
+  maximized,
+  movable,
+  onMinimize,
+  onToggleMaximize,
   onClose,
   onToggleCollapse,
   onPointerDown,
   onDoubleClick,
+  onKeyDown,
 }: TitleBarProps) {
   return (
     <header
       onPointerDown={onPointerDown}
-      onDoubleClick={onDoubleClick}
+      onDoubleClick={(event) => {
+        if (!(event.target as HTMLElement).closest("button")) onDoubleClick?.(event);
+      }}
       className={`relative flex h-6 shrink-0 touch-none select-none items-center gap-1.5 bg-chrome px-1.5 ${
         focused ? "pinstripes" : ""
       } ${collapsed ? "" : "border-b border-outline"}`}
@@ -61,24 +73,36 @@ export function TitleBar({
       </button>
       <button
         type="button"
-        aria-label={collapsed ? "Expand window" : "Collapse window"}
-        onClick={onToggleCollapse}
+        aria-label="Minimize window"
+        onClick={onMinimize}
         onPointerDown={(e) => e.stopPropagation()}
         onDoubleClick={(e) => e.stopPropagation()}
-        className={`${widgetTargetClass} max-sm:hidden`}
+        className={widgetTargetClass}
       >
         <span className={widgetClass}><span className="h-px w-2 bg-chrome-ink" /></span>
       </button>
       <span
-        className={`min-w-0 flex-1 truncate bg-chrome px-1 text-center font-pixel text-[13px] ${
+        role={movable ? "button" : undefined}
+        tabIndex={movable ? 0 : undefined}
+        aria-label={movable ? `Move ${title} window (arrow keys, Shift for larger steps)` : undefined}
+        title={movable ? "Drag or use arrow keys to move; Enter or double-click to maximize" : undefined}
+        onKeyDown={onKeyDown}
+        className={`flex h-full min-w-0 flex-1 items-center justify-center bg-chrome px-1 text-center font-pixel text-[13px] focus-visible:outline-2 focus-visible:outline-select ${
           focused ? "text-chrome-ink" : "text-chrome-dim"
         }`}
       >
-        {title}
+        <span className="truncate">{title}</span>
       </span>
-      {/* Mirrors the button group's width so the title stays optically centered
-          (one 24px target on mobile, two plus the 6px gap on larger screens). */}
-      <span aria-hidden className="w-[54px] shrink-0 max-sm:w-6" />
+      <button type="button" aria-label={collapsed ? "Expand window" : "Collapse window"}
+        onClick={onToggleCollapse} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
+        className={`${widgetTargetClass} max-sm:hidden`}>
+        <span className={widgetClass}><span className="h-1 w-2 border-y border-chrome-ink" /></span>
+      </button>
+      <button type="button" aria-label={maximized ? "Restore window size" : "Maximize window"}
+        onClick={onToggleMaximize} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
+        className={`${widgetTargetClass} max-sm:hidden`}>
+        <span className={widgetClass}><span className="size-2 border border-chrome-ink" /></span>
+      </button>
     </header>
   );
 }

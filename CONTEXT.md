@@ -65,6 +65,17 @@ The portfolio content is owned by the static data modules in `content/`. Desktop
 
 The image viewer uses the browser's native modal dialog for focus containment, Escape dismissal, and focus restoration. Check these interactions in a real browser alongside desktop movement, resizing, and mobile layouts. Existing Bun tests cover the compositor's placement and icon-layout invariants.
 
+Window management is owned by the immutable `WindowServer` aggregate in
+`components/desktop/WindowServer.ts`; the reducer is its React adapter. Frames
+must render in opening order (`Object.values(windows)`), never stacking order:
+moving existing DOM nodes on activation was proven to reset Chrome scroll offsets.
+Z-index uses the separate stack. Minimized/collapsed content stays mounted; closing
+ends its lifetime. The browser owns scroll and each frame remembers content focus.
+The Window menu exposes minimize/restore, maximize with remembered placement,
+cycling and Show Desktop, including on mobile. Pointer gestures cancel cleanly.
+See [the researched primitive inventory and ADRs](docs/architecture/window-server.md)
+and run `bun run verify:windows` against Next dev for reproducible Chrome checks.
+
 ## Build and Deployment
 
 Performance work keeps the desktop prerendered in HTML and hydrates its interaction

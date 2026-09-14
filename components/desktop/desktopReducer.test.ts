@@ -13,7 +13,8 @@ import {
   windowId,
 } from "./geometry";
 import { desktopReducer, initialDesktopState } from "./desktopReducer";
-import type { DesktopState, Rect, Viewport } from "./types";
+import type { WindowServer as DesktopState } from "./WindowServer";
+import type { Rect, Viewport } from "./types";
 
 const vp: Viewport = { width: 1280, height: 800 };
 
@@ -205,7 +206,7 @@ test("a missing route starts with only the centered 404 window", () => {
   expect(state.order).toEqual(["not-found"]);
   expect(Object.keys(state.windows)).toEqual(["not-found"]);
   expect(state.windows["not-found"]).toEqual({
-    id: "not-found", kind: "not-found", collapsed: false,
+    id: "not-found", kind: "not-found", collapsed: false, minimized: false, presentation: { mode: "normal" },
     placement: { mode: "centered", size: { w: 360, h: 280 } },
   });
   expect(desktopReducer(state, { type: "CLOSE", id: "not-found" }).order).toEqual([]);

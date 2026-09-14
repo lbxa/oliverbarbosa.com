@@ -12,11 +12,18 @@ export const EDGE_KEEP = 48;
 
 /** Clamp a window rect so its title bar always stays reachable. */
 export function clampRect(rect: Rect, vp: Viewport): Rect {
-  const w = Math.min(Math.max(rect.w, MIN_W), vp.width);
-  const h = Math.min(Math.max(rect.h, MIN_H), vp.height - MENU_BAR_H);
-  const x = Math.min(Math.max(rect.x, EDGE_KEEP - w), vp.width - EDGE_KEEP);
-  const y = Math.min(Math.max(rect.y, MENU_BAR_H), vp.height - TITLE_BAR_H);
+  const area = workAreaRect(vp);
+  const w = Math.min(Math.max(rect.w, MIN_W), area.w);
+  const h = Math.min(Math.max(rect.h, MIN_H), area.h);
+  const keep = Math.min(EDGE_KEEP, w, area.w);
+  const x = Math.min(Math.max(rect.x, keep - w), area.w - keep);
+  const y = Math.min(Math.max(rect.y, area.y), Math.max(area.y, vp.height - TITLE_BAR_H));
   return { x, y, w, h };
+}
+
+export function workAreaRect(vp: Viewport): Rect {
+  const y = Math.min(MENU_BAR_H, Math.max(0, vp.height - 1));
+  return { x: 0, y, w: Math.max(1, vp.width), h: Math.max(1, vp.height - y) };
 }
 
 /** Keep the entire window visible when opening or changing screen size. */
@@ -25,7 +32,7 @@ export function containRect(rect: Rect, vp: Viewport): Rect {
   return {
     ...clamped,
     x: Math.max(0, Math.min(clamped.x, vp.width - clamped.w)),
-    y: Math.max(MENU_BAR_H, Math.min(clamped.y, vp.height - clamped.h)),
+    y: Math.max(workAreaRect(vp).y, Math.min(clamped.y, vp.height - clamped.h)),
   };
 }
 

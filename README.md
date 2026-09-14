@@ -19,6 +19,7 @@ Open the URL printed by Next.js (usually http://localhost:3000).
 bun run verify       # ESLint and TypeScript, generating Next route types first
 bun run test         # Compositor, icon-layout, and CAD geometry checks
 bun run verify:full  # Lint, types, tests, and production build
+bun run verify:windows # Chrome window regressions against a running Next dev server
 bun run start        # Preview an existing out/ build with Wrangler
 bun run preview      # Build, then preview at http://localhost:8787
 bun run deploy:dry-run # Build and validate packaging without publishing
@@ -70,6 +71,26 @@ the script keeps Lighthouse's standard throttling and scoring.
 - `v1/`: archived Astro source and assets; excluded from the current app's lint/type checks.
 
 See [CONTEXT.md](CONTEXT.md) for migration details and asset provenance.
+
+## Window Management
+
+Each live window retains its scroll position, application state, and last focused
+content control. Minimizing or collapsing preserves content; closing releases it.
+The **Window** menu lists all open windows and restores minimized ones. It also
+offers **Next/Previous Window**, **Maximize / Restore**, and **Show Desktop**.
+Double-click a title bar to maximize or restore. Drag it to move; use the corner
+grip to resize. Escape cancels a window/icon drag or desktop selection gesture.
+
+Keyboard: `Alt+Backquote` cycles forward, `Alt+Shift+Backquote` cycles backward,
+`Alt+Shift+M` minimizes, and `Alt+Shift+D` shows the desktop. With a title focused,
+arrow keys move and Enter/Space maximize or restore. With a resize grip focused,
+arrows resize. Shift increases the step. Shortcuts yield to menus, editable fields,
+and native modal dialogs. On mobile, the Window menu switches full-screen windows.
+
+`bun run verify:windows` uses installed `agent-browser` (>=0.31.1) and Chrome against
+`http://localhost:3000/`; `WINDOW_TEST_URL` selects another running development
+server. It saves screenshots and check results to `output/window-server/`.
+See [the primitive inventory and architecture decisions](docs/architecture/window-server.md).
 
 ## CAD Application
 

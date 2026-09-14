@@ -88,6 +88,8 @@ export function useIconDrag(
 ): IconDragApi {
   const [layout, setLayout] = useState<IconLayout>({ mode: "flow" });
   const active = useRef(false);
+  const cancelActive = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelActive.current?.(), [enabled]);
   // A drag that ends on the icon is still followed by a `click`, which would
   // otherwise open the window. Swallowed in the capture phase so React's
   // root-level handler never sees it. Cleared on the next pointerdown rather
@@ -173,6 +175,7 @@ export function useIconDrag(
     // selection; grabbing an unselected one drags just that icon. Selection
     // itself is left to the click handler, so a plain click still behaves.
     const group = selected.has(id) ? [...selected] : [id];
+    const originalStyles = new Map([...iconEls.values()].map((el) => [el, el.style.cssText]));
 
     const pointerId = e.pointerId;
     const originX = e.clientX;
@@ -234,26 +237,25 @@ export function useIconDrag(
     };
 
     let done = false;
-    const finish = (ev: globalThis.PointerEvent) => {
-      if (ev.pointerId !== pointerId || done) return;
+    const cleanup = () => {
       done = true;
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
-      target.removeEventListener("lostpointercapture", finish);
+      window.removeEventListener("pointercancel", onCancel);
+      target.removeEventListener("lostpointercapture", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("resize", cancel);
       active.current = false;
+      cancelActive.current = null;
+      if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
       for (const iconId of group) {
         const el = iconEls.get(iconId);
         if (el) el.style.zIndex = "";
       }
-      if (!moved) return;
-      // Paint the final sub-frame delta before committing, so a release
-      // between animation frames cannot strand the icons mid-drag.
-      paintFrame();
-      setLayout({ mode: "free", positions: live });
-      writeStoredLayout(live);
-
+    };
+    const swallowClick = () => {
       const swallow = (ev: Event) => {
         ev.stopPropagation();
         ev.preventDefault();
@@ -262,6 +264,33 @@ export function useIconDrag(
       target.addEventListener("click", swallow, { capture: true, once: true });
       pendingSwallow.current = { el: target, fn: swallow };
     };
+    const cancel = () => {
+      if (done) return;
+      cleanup();
+      for (const [el, style] of originalStyles) el.style.cssText = style;
+      if (moved) swallowClick();
+    };
+    const onCancel = (event: globalThis.PointerEvent) => {
+      if (event.pointerId === pointerId) cancel();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    };
+    const finish = (event: globalThis.PointerEvent) => {
+      if (event.pointerId !== pointerId || done) return;
+      dx = event.clientX - originX;
+      dy = event.clientY - originY;
+      moved ||= Math.abs(dx) > MOVE_SLOP || Math.abs(dy) > MOVE_SLOP;
+      if (moved) paintFrame();
+      cleanup();
+      if (!moved) return;
+      setLayout({ mode: "free", positions: live });
+      writeStoredLayout(live);
+      swallowClick();
+    };
 
     // Bound to the window rather than the icon, and backed by
     // `lostpointercapture`, so the gesture always terminates. `active` is a
@@ -269,13 +298,18 @@ export function useIconDrag(
     // dragging permanently, with no error and no way back short of a reload.
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
-    target.addEventListener("lostpointercapture", finish);
+    window.addEventListener("pointercancel", onCancel);
+    target.addEventListener("lostpointercapture", onCancel);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("blur", cancel);
+    window.addEventListener("resize", cancel);
+    cancelActive.current = cancel;
   };
 
   return {
     isArranged: layout.mode === "free",
     resetLayout: () => {
+      cancelActive.current?.();
       // Dropping back to flow makes React remove the inline styles it owns, so
       // the icons fall back into the CSS column with no extra bookkeeping.
       setLayout({ mode: "flow" });

@@ -20,6 +20,7 @@ export function ProjectWindow({ project, onOpenCad }: { project: Project; onOpen
           <p className="mt-1 break-words text-chrome-dim">{bridgeFile.name}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <RetroButton onClick={onOpenCad}>Open in CAD</RetroButton>
+            <RetroLink href={bridgeFile.models.glb.url} download>Download GLB</RetroLink>
             <RetroLink href={bridgeFile.source} download>Download DXF</RetroLink>
           </div>
         </section>

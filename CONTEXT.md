@@ -20,7 +20,7 @@ The active site is a static Next.js 16 / React 19 application. It uses the deskt
 | Page and metadata composition | [app/](app/), [components/seo/JsonLd.tsx](components/seo/JsonLd.tsx) |
 | Desktop Open Graph and Twitter card | [app/opengraph-image.tsx](app/opengraph-image.tsx) |
 | CAD desktop document and application | [content/cad.ts](content/cad.ts), [components/cad/](components/cad/) |
-| Original CAD drawing, WRL, and provenance | [public/assets/cad/](public/assets/cad/), [scripts/CAD.md](scripts/CAD.md) |
+| Original CAD drawing, GLB, WRL, and provenance | [public/assets/cad/](public/assets/cad/), [scripts/CAD.md](scripts/CAD.md) |
 
 ## Portfolio Content and Assets
 
@@ -35,7 +35,7 @@ Samatha Riley Bridge was renamed from Oliver's Bridge at the user's request. Its
 
 All original What/How/Result bullets and 33 gallery images are retained, with their two optional legends. The 38 original raster images live in [public/assets/](public/assets/). The original collage supplies the welcome image. Social previews use a 1200 × 630 desktop composition with the sky wallpaper, project folders, original logo, and bridge model. Favicons and the desktop mark use Oliver's original logo.
 
-`contact-sheet.jpg` and `pdf-images/page01_image01.png` remain available but are not shown in project galleries. The user subsequently restored `public/assets/cad/samatha-riley-bridge.dxf`, which was absent during the initial migration. Its desktop icon opens a CAD viewer and its original bytes remain downloadable. The WRL derivative contains all 55 solid bodies and 587 faces; conversion details and excluded construction entities are recorded alongside it. The bridge gallery still contains the 12 images recovered from `origin/main`.
+`contact-sheet.jpg` and `pdf-images/page01_image01.png` remain available but are not shown in project galleries. The user subsequently restored `public/assets/cad/samatha-riley-bridge.dxf`, which was absent during the initial migration. Its original bytes remain downloadable; the CAD desktop icon now opens the later supplied GLB. The WRL derivative contains all 55 solid bodies and 587 faces; conversion details and excluded construction entities are recorded alongside it. The bridge gallery still contains the 12 images recovered from `origin/main`.
 
 ## Archived Astro Site
 
@@ -47,19 +47,42 @@ Use the root `content/` files for ongoing edits. `v1/` is an archive, excluded f
 
 ### CAD application decision
 
-The CAD viewer is a supporting capability in `components/cad/`. The desktop owns its `cad` window and the `samatha-riley-bridge.dxf` icon; `CadWindow` owns React controls and load/error presentation; `CadViewport` owns the imperative Three.js scene, controls, picking, resizing, and GPU cleanup. Public operations are open, orbit/pan, fit, zoom, standard view, and display toggles. There is one bridge document, no editing or document persistence, and no generic application registry yet.
+The CAD viewer is a supporting capability in `components/cad/`. Desktop owns one
+`cad` window and the stable `bridge-cad` icon. Its displayed file is now
+`samatha-riley-bridge.glb`; both the icon and the bridge project's **Open in CAD**
+action open the detailed GLB. The project also offers GLB and original DXF downloads.
+`CadWindow` owns format selection and loading/error UI; `CadViewport` owns camera,
+input, rendering and resizing; `CadModel` owns parsing, asset coordinate translation,
+wireframe and resource disposal. See [ADR 003](docs/architecture/cad-models.md).
 
-The original DXF is authoritative. A local conversion produces a checked-in WRL and a provenance report. Conversion must account for all 55 solid bodies and must fail on missing geometry. Source coordinates use metres and Z-up; the viewer maps these to Three.js Y-up and maps cursor coordinates back. The conversion boundary owns format validation; the browser loads only this local asset and checks for finite, nonempty bounds. CAD load state is loading → ready or error; closing cancels loading and disposes scene resources. Each opening has one scene, and reopening an existing icon focuses its window. Failed loads offer an explicit retry. No authentication, transactions, tenants, external uploads, or new storage are involved.
+The supplied GLB contains 263,660 triangles and five authored materials (7.3 MB),
+including its small extra `Cube` node. Materials, normals and nodes are retained.
+Its export uses Z-up at 100× the DXF metre scale, so an asset-specific wrapper
+scales by 0.01 and rotates into the viewer's Y-up world. Cursor coordinates still
+report source metres/Z-up. The GLB bytes remain unchanged; its bridge bounds align
+with the WRL to within 1 mm. This supplied export does not inherit the WRL report's
+source-face completeness claims.
 
-Three.js supplies VRML parsing and orbit controls; `three-viewport-gizmo` supplies the orientation cube. They are loaded only when the CAD window opens. This avoids hand-written 3D controls or an always-loaded rendering framework. The repository has no canonical `docs/architecture/` files; this scoped decision follows the existing single-package compositor/content boundary. Reconsider the single-document model when a second CAD file or editing is introduced. Verify conversion provenance, coordinates/camera framing, window lifecycle, browser gestures, resize/mobile behavior, error recovery, and production export.
+The model selector retains the legacy WRL: 34,510 triangles, 55 DXF solid bodies
+and 587 source faces, with the original blue solid/edge presentation. The original
+DXF remains downloadable. Conversion tools, both formats' coordinate contracts and
+provenance are in [scripts/CAD.md](scripts/CAD.md). GLB requires no offline build step,
+external decoder or new dependency. Three.js supplies GLTF/VRML loaders and orbit
+controls; `three-viewport-gizmo` supplies the orientation cube.
 
-CAD rendering runs on demand. Collapsing preserves the scene; closing aborts pending fetches and releases the WebGL context. Framing is calculated only with visible canvas dimensions, including when loading completes while collapsed. Opening a window or resizing the browser keeps the full window within the available screen; pointer dragging retains the compositor's existing title-bar reachability rule. The CAD icon uses the slug `bridge-cad` so pre-hydration icon-position restoration accepts it.
+CAD and the selected asset load only when opened, and rendering remains on demand.
+Activation, collapse and minimization retain the current camera/canvas; changing
+format or retrying starts a fresh viewer. Closing/switching aborts fetch and disposes
+GPU resources, including a model whose asynchronous decode finishes after abort.
+A GLB error offers explicit retry or WRL fallback. There is one bridge document,
+no editing, uploads, authentication or document persistence.
 
-The CAD window's Controls menu uses Base UI for keyboard navigation, dismissal, and focus restoration. It lists commands and gestures; the footer holds only model status and XYZ coordinates. Letter/zoom shortcuts are scoped to the focused canvas and ignore browser modifiers and text composition. Desktop file labels truncate the stem on one line while retaining the extension; full names remain available through the accessible label and native hover title. Project labels retain two lines, and all icon boxes remain 80 × 80 for drag clamping.
-
-The converted asset is 1.6 MB with 34,510 triangles. Geometry tests verify source/output hashes, all 55 bodies and 587 faces, finite vertices, and each body's coordinate mapping. Browser checks cover orbit, right-drag pan, zoom, standard views/view cube, display toggles, collapse/reopen with the same canvas, close/reopen with GPU disposal, delayed loading while collapsed, and 390 × 844 / 844 × 390 layouts. Both original DXF and WRL are served by the static preview with their registered content types. The conversion toolchain stays outside the application build; see `scripts/CAD.md`.
-
-After the CAD integration, `bun run verify:full` passed ESLint, generated route types, TypeScript, all 46 tests, and the static production build. Next.js reported no compilation or session errors.
+The Controls menu lists scoped keyboard commands and gestures; the footer contains
+model status and XYZ coordinates. Desktop file labels truncate the stem while
+retaining the extension. Full names remain accessible and available on hover.
+Tests cover both assets' counts, materials, coordinate alignment, wireframe and
+resource lifetime; Chrome verification covers controls, switching, failure recovery,
+window lifecycle and mobile layout. Run `bun run verify:cad` with `bun run dev`.
 
 The portfolio content is owned by the static data modules in `content/`. Desktop state and gestures remain owned by `components/desktop/`; window components render content without owning engineering claims. Stable project IDs identify both windows and saved icon positions. There are no new persistence, authentication, or external API boundaries. Browser-local icon storage uses an `oliverbarbosa` namespace.
 

@@ -94,7 +94,7 @@ See [the primitive inventory and architecture decisions](docs/architecture/windo
 
 ## CAD Application
 
-Open `samatha-riley-bridge.dxf` on the desktop, or select **Open in CAD** in the
+Open `samatha-riley-bridge.glb` on the desktop, or select **Open in CAD** in the
 **Samatha Riley Bridge** project window, to inspect the bridge in a movable,
 resizable CAD window. Drag to orbit, right-drag (or select Pan) to pan, and scroll/pinch
 to zoom. The view cube and Views menu provide standard orientations. Fit (`F`)
@@ -105,10 +105,16 @@ with the model focused, `O` selects Orbit, `P` selects Pan, `F` fits, `+`/`−`
 zoom, `G` toggles the grid, and `W` toggles wireframe. Arrow keys pan;
 Shift + arrows orbit.
 
-This first application is a viewer. It preserves its camera while collapsed
-and releases its WebGL resources when closed. Three.js loads only when opened.
-The checked-in WRL comes from all 55 DXF solid bodies; see
-[scripts/CAD.md](scripts/CAD.md) to regenerate it and verify its provenance.
+The supplied GLB opens by default with its authored materials, normals and
+263,660 triangles. Use **Model format** to switch to the legacy WRL view (55
+solids); switching resets the camera. The project window offers both GLB and
+original DXF downloads. If GLB loading fails, retry or select **Open WRL version**.
+
+This application is a viewer. It preserves its camera while collapsed or
+minimized and releases its WebGL resources when closed. Three.js and the selected
+model load only when opened. See [scripts/CAD.md](scripts/CAD.md) for GLB coordinate
+normalization and WRL conversion provenance. `bun run verify:cad` runs the Chrome
+CAD regressions against a running development server.
 
 ## Deployment
 

@@ -1,18 +1,18 @@
 import {
-  AmbientLight, AxesHelper, Box3, Color, DirectionalLight, EdgesGeometry,
-  GridHelper, Group, LineBasicMaterial, LineSegments, Material, Mesh,
-  MeshPhongMaterial, MOUSE, Object3D, OrthographicCamera, Plane, Raycaster,
+  ACESFilmicToneMapping, AmbientLight, AxesHelper, Color, DirectionalLight,
+  GridHelper, LineSegments, Material, Mesh,
+  MOUSE, NoToneMapping, Object3D, OrthographicCamera, Plane, Raycaster,
   Scene, Sphere, TOUCH, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { VRMLLoader } from "three/addons/loaders/VRMLLoader.js";
+import { CadModel, type CadModelSource } from "./CadModel";
 import { ViewportGizmo } from "three-viewport-gizmo";
 import { fitHeight, viewOffset, worldToCad, type CadPoint, type StandardView } from "./coordinates";
 
 export type CadStatus =
-  | { kind: "loading" }
-  | { kind: "ready"; bodies: number }
-  | { kind: "error"; message: string };
+  | Readonly<{ kind: "loading" }>
+  | Readonly<{ kind: "ready"; meshes: number; triangles: number }>
+  | Readonly<{ kind: "error"; message: string }>;
 
 /** Owns the browser/WebGL lifecycle; the desktop never holds Three.js objects. */
 export class CadViewport {
@@ -24,8 +24,7 @@ export class CadViewport {
   private readonly observer: ResizeObserver;
   private readonly abort = new AbortController();
   private readonly bounds = new Sphere(new Vector3(), 1);
-  private readonly model = new Group();
-  private readonly edges = new Group();
+  private model: CadModel | null = null;
   private readonly raycaster = new Raycaster();
   private readonly ground = new Plane(new Vector3(0, 1, 0), 0);
   private readonly pointer = new Vector2();
@@ -75,7 +74,7 @@ export class CadViewport {
 
     const light = new DirectionalLight(0xffffff, 2.2);
     light.position.set(20, 40, 30);
-    this.scene.add(new AmbientLight(0xffffff, 1.8), light, this.model, this.edges);
+    this.scene.add(new AmbientLight(0xffffff, 1.8), light);
     this.observer = new ResizeObserver(this.resize);
     this.observer.observe(container);
     canvas.addEventListener("pointerdown", this.focus);
@@ -89,37 +88,17 @@ export class CadViewport {
     this.resize();
   }
 
-  async load(url: string) {
+  async load(source: CadModelSource) {
     try {
-      const response = await fetch(url, { signal: this.abort.signal });
-      if (!response.ok) throw new Error(`Model request failed (${response.status})`);
-      const text = await response.text();
-      if (this.disposed) return;
-      if (!text.startsWith("#VRML V2.0 utf8")) throw new Error("Invalid WRL asset");
-      const object = new VRMLLoader().parse(text, "");
-      this.model.add(object);
-      const box = new Box3().setFromObject(object);
-      if (box.isEmpty() || ![...box.min, ...box.max].every(Number.isFinite)) {
-        throw new Error("Model contains no finite geometry");
+      const model = await CadModel.load(source, this.abort.signal);
+      if (this.disposed) {
+        model.dispose();
+        return;
       }
-      box.getBoundingSphere(this.bounds);
-      if (this.bounds.radius <= 0) throw new Error("Model has no extent");
-      let bodies = 0;
-      object.updateMatrixWorld(true);
-      object.traverse((child) => {
-        if (!(child instanceof Mesh)) return;
-        bodies++;
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        materials.forEach((material: Material) => material.dispose());
-        child.material = new MeshPhongMaterial({ color: "#a8bbc8", shininess: 25, flatShading: true });
-        const edge = new LineSegments(
-          new EdgesGeometry(child.geometry, 28),
-          new LineBasicMaterial({ color: "#344955", transparent: true, opacity: 0.48 }),
-        );
-        edge.applyMatrix4(child.matrixWorld);
-        this.edges.add(edge);
-      });
-      if (!bodies) throw new Error("Model contains no solid meshes");
+      this.model = model;
+      this.renderer.toneMapping = source.format === "glb" ? ACESFilmicToneMapping : NoToneMapping;
+      this.scene.add(model.root);
+      model.bounds.getBoundingSphere(this.bounds);
       const gridSize = 10 ** Math.ceil(Math.log10(this.bounds.radius * 2));
       this.grid = new GridHelper(gridSize, 50, "#a6afb7", "#d7dce0");
       this.scene.add(this.grid);
@@ -129,11 +108,11 @@ export class CadViewport {
       this.ready = true;
       this.setView("Isometric");
       this.fit();
-      this.onStatus({ kind: "ready", bodies });
+      this.onStatus({ kind: "ready", ...model.stats });
     } catch (error) {
       if (this.disposed) return;
       console.error("CAD model load failed", error);
-      this.onStatus({ kind: "error", message: "The bridge model could not be loaded. Try again or download the DXF." });
+      this.onStatus({ kind: "error", message: `The ${source.format.toUpperCase()} model could not be loaded. Try again, choose another model format, or download the drawing.` });
     }
   }
 
@@ -174,10 +153,7 @@ export class CadViewport {
   }
 
   setWireframe(enabled: boolean) {
-    this.model.traverse((child) => {
-      if (child instanceof Mesh && child.material instanceof MeshPhongMaterial) child.material.wireframe = enabled;
-    });
-    this.edges.visible = !enabled;
+    this.model?.setWireframe(enabled);
     this.requestRender();
   }
 
@@ -190,11 +166,11 @@ export class CadViewport {
   };
 
   private pick = (event: PointerEvent) => {
-    if (!this.ready || event.buttons) return;
+    if (!this.ready || !this.model || event.buttons) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const hit = this.raycaster.intersectObject(this.model, true)[0]?.point;
+    const hit = this.raycaster.intersectObject(this.model.root, true)[0]?.point;
     const point = hit ?? this.raycaster.ray.intersectPlane(this.ground, new Vector3());
     this.onPoint(point ? worldToCad(point) : null);
   };
@@ -226,6 +202,7 @@ export class CadViewport {
   };
 
   dispose() {
+    if (this.disposed) return;
     this.disposed = true;
     this.abort.abort();
     cancelAnimationFrame(this.frame);
@@ -240,6 +217,8 @@ export class CadViewport {
     canvas.removeEventListener("pointermove", this.pick);
     canvas.removeEventListener("pointerleave", this.clearPoint);
     canvas.removeEventListener("webglcontextlost", this.contextLost);
+    this.model?.dispose();
+    this.model = null;
     this.scene.traverse((object: Object3D) => {
       if (!(object instanceof Mesh || object instanceof LineSegments)) return;
       object.geometry.dispose();

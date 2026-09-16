@@ -154,12 +154,12 @@ try {
   assert.deepEqual(frameKeys(run(["react", "tree"]).tree.split("\n").filter((line) => / WindowFrame key=/.test(line))), frameKeys(initialFrames));
   checks.push("React retains the keyed frame set across activation and visibility transitions");
   menu("Show Desktop");
-  find("button", "samatha-riley-bridge.dxf");
-  run(["wait", "--text", "55 solids"]);
+  find("button", "samatha-riley-bridge.glb");
+  run(["wait", "--text", "GLB · 5 meshes"]);
   evaluate(`wsTest.canvas=document.querySelector('canvas[aria-label="Bridge CAD viewport"]')`);
   find("button", "Wireframe");
   click(control(frame("cad"), "Minimize window"));
-  menu("samatha-riley-bridge.dxf — CAD (minimized)");
+  menu("Samatha Riley Bridge — CAD (minimized)");
   check("CAD keeps its canvas and display state while minimized", `wsTest.canvas===document.querySelector('canvas[aria-label="Bridge CAD viewport"]') && [...document.querySelectorAll('${frame("cad")} button')].some(e=>e.textContent==='Wireframe' && e.getAttribute('aria-pressed')==='true')`);
   run(["screenshot", `${output}/desktop.png`]);
   const react = run(["react", "tree"]);

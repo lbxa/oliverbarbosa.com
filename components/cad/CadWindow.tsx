@@ -6,6 +6,7 @@ import { ChevronDown, Hand, Maximize, Orbit, ZoomIn, ZoomOut } from "lucide-reac
 import { RetroButton, RetroLink } from "@/components/chrome/RetroButton";
 import { bridgeFile } from "@/content/cad";
 import { CadViewport, type CadStatus } from "./CadViewport";
+import type { CadModelFormat } from "./CadModel";
 import { viewDirections, type CadPoint, type StandardView } from "./coordinates";
 
 const commands = [
@@ -20,11 +21,26 @@ const commands = [
 
 export default function CadWindow() {
   const [revision, setRevision] = useState(0);
-  return <CadDocument key={revision} onRetry={() => setRevision((value) => value + 1)} />;
+  const [format, setFormat] = useState<CadModelFormat>("glb");
+  return (
+    <CadDocument
+      key={`${format}:${revision}`}
+      format={format}
+      restoreFocus={revision > 0}
+      onFormat={(next) => { setFormat(next); setRevision((value) => value + 1); }}
+      onRetry={() => setRevision((value) => value + 1)}
+    />
+  );
 }
 
-function CadDocument({ onRetry }: { onRetry: () => void }) {
+function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
+  format: CadModelFormat;
+  restoreFocus: boolean;
+  onFormat: (format: CadModelFormat) => void;
+  onRetry: () => void;
+}) {
   const container = useRef<HTMLDivElement>(null);
+  const modelPicker = useRef<HTMLSelectElement>(null);
   const viewport = useRef<CadViewport | null>(null);
   const [status, setStatus] = useState<CadStatus>({ kind: "loading" });
   const [mode, setMode] = useState<"orbit" | "pan">("orbit");
@@ -35,11 +51,12 @@ function CadDocument({ onRetry }: { onRetry: () => void }) {
   // Synchronize the lifetime of the external WebGL widget with this window.
   useEffect(() => {
     if (!container.current) return;
+    if (restoreFocus) modelPicker.current?.focus({ preventScroll: true });
     let scene: CadViewport;
     try {
       scene = new CadViewport(container.current, setStatus, setPoint);
       viewport.current = scene;
-      void scene.load(bridgeFile.model);
+      void scene.load(bridgeFile.models[format]);
     } catch (error) {
       console.error("CAD viewer initialization failed", error);
       // This reports an external WebGL failure, not state derived from props.
@@ -51,7 +68,7 @@ function CadDocument({ onRetry }: { onRetry: () => void }) {
       viewport.current = null;
       scene.dispose();
     };
-  }, []);
+  }, [format, restoreFocus]);
 
   const ready = status.kind === "ready";
   const switchMode = (next: "orbit" | "pan") => {
@@ -81,6 +98,16 @@ function CadDocument({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-chrome text-chrome-ink">
       <div aria-label="CAD controls" className="flex shrink-0 flex-wrap items-center gap-1 border-b border-outline p-1.5">
+        <select
+          ref={modelPicker}
+          aria-label="Model format"
+          value={format}
+          onChange={(event) => onFormat(event.target.value === "glb" ? "glb" : "wrl")}
+          className="h-7 max-w-36 border border-outline bg-chrome px-1 font-pixel text-[13px] focus-visible:outline-2 focus-visible:outline-select"
+        >
+          <option value="glb">GLB · detailed</option>
+          <option value="wrl">WRL · legacy</option>
+        </select>
         <Menu.Root>
           <Menu.Trigger render={<RetroButton />}>
             Controls <ChevronDown size={12} className="ml-1" />
@@ -155,17 +182,18 @@ function CadDocument({ onRetry }: { onRetry: () => void }) {
             }
           }}
         />
-        {status.kind === "loading" && <p role="status" className="absolute inset-0 flex items-center justify-center bg-[#f0f2f3] px-4 text-center font-pixel text-sm">Opening {bridgeFile.name}…</p>}
+        {status.kind === "loading" && <p role="status" className="absolute inset-0 flex items-center justify-center bg-[#f0f2f3] px-4 text-center font-pixel text-sm">Opening {format.toUpperCase()} bridge model…</p>}
         {status.kind === "error" && (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#f0f2f3] p-5 text-center text-sm">
             <p className="max-w-sm">{status.message}</p>
             <RetroButton onClick={onRetry}>Reload viewer</RetroButton>
+            {format === "glb" && <RetroButton onClick={() => onFormat("wrl")}>Open WRL version</RetroButton>}
           </div>
         )}
       </div>
-      <div className="shrink-0 border-t border-outline px-2 py-1 font-pixel text-[12px]">
+      <div className="shrink-0 border-t border-outline py-1 pl-2 pr-7 font-pixel text-[12px]">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <span>{ready ? `${status.bodies} solids · metres · Z up` : "Bridge CAD"}</span>
+          <span>{ready ? `${format.toUpperCase()} · ${status.meshes} ${format === "wrl" ? "solids" : "meshes"} · metres · Z up` : "Bridge CAD"}</span>
           <span aria-label="Cursor coordinates" className="flex gap-3 font-mono text-[11px] tabular-nums">
             {(["x", "y", "z"] as const).map((axis) => (
               <span key={axis}><span className={axis === "x" ? "text-[#a33228]" : axis === "y" ? "text-[#28783d]" : "text-[#2557b8]"}>{axis.toUpperCase()}</span> {point ? point[axis].toFixed(2) : "—"}</span>

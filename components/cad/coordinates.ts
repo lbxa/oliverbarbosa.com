@@ -13,7 +13,7 @@ export const viewDirections = {
 export type StandardView = keyof typeof viewDirections;
 export type CadPoint = Readonly<{ x: number; y: number; z: number }>;
 
-/** The WRL maps DXF's Z-up coordinates to Y-up: (x, y, z) → (x, z, -y). */
+/** Both representations use Y-up world metres: source (x, y, z) → (x, z, -y). */
 export function worldToCad(point: CadPoint): CadPoint {
   return { x: point.x, y: -point.z, z: point.y };
 }

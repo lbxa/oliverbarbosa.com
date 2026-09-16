@@ -12,6 +12,7 @@
     "test": "bun test",
     "verify": "bun run lint && bun run typecheck",
     "verify:windows": "bun scripts/verify-window-server.mjs",
+    "verify:cad": "bun scripts/verify-cad.mjs",
     "verify:full": "bun run lint && bun run typecheck && bun run test && bun run build",
     "deploy:dry-run": "bun run build && wrangler deploy --dry-run",
     "deploy": "bun run build && wrangler deploy",

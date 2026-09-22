@@ -10,9 +10,14 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useIsMobile } from "@/components/desktop/useIsMobile";
+import { site } from "@/content/site";
 import { MarkGlyph } from "./glyphs";
 
-type MenuItemSpec = { label: string; disabled?: boolean; shortcut?: string; onSelect: () => void };
+type MenuItemSpec =
+  | { label: string; disabled?: boolean; shortcut?: string; onSelect: () => void }
+  | { kind: "info"; label: string; bullet?: boolean }
+  | { kind: "heading"; label: string }
+  | { kind: "link"; label: string; href: string; button?: boolean; target?: "_blank" };
 
 type MenuSpec = {
   id: string;
@@ -24,45 +29,21 @@ type MenuSpec = {
 
 type MenuBarProps = {
   siteName: string;
-  hasWindows: boolean;
-  activeId: string | null;
-  windows: readonly { id: string; title: string; minimized: boolean }[];
-  onActivate: (id: string) => void;
-  onMinimize: () => void;
-  onToggleMaximize: () => void;
-  onCycle: (direction: 1 | -1) => void;
-  onShowDesktop: () => void;
-  onAbout: () => void;
-  onCloseTop: () => void;
-  onCloseAll: () => void;
-  onCleanUp: () => void;
 };
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-select";
 
-function enabledItems(root: HTMLElement | null): HTMLButtonElement[] {
+function enabledItems(root: HTMLElement | null): HTMLElement[] {
   return Array.from(
-    root?.querySelectorAll<HTMLButtonElement>(
-      '[role="menu"] [role="menuitem"]:not([disabled])',
+    root?.querySelectorAll<HTMLElement>(
+      '[role="menu"] [role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
     ) ?? [],
   );
 }
 
 export function MenuBar({
   siteName,
-  hasWindows,
-  activeId,
-  windows,
-  onActivate,
-  onMinimize,
-  onToggleMaximize,
-  onCycle,
-  onShowDesktop,
-  onAbout,
-  onCloseTop,
-  onCloseAll,
-  onCleanUp,
 }: MenuBarProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   // Roving tabindex: the menubar is one Tab stop; arrows move within it.
@@ -94,41 +75,38 @@ export function MenuBar({
       id: "mark",
       label: <MarkGlyph />,
       ariaLabel: siteName,
-      items: [{ label: "About this site…", onSelect: onAbout }],
+      items: [{ kind: "info", label: "Enjoy this nice view of a sunny sky." }],
     },
     {
       id: "file",
-      label: "File",
-      ariaLabel: "File",
+      label: "About",
+      ariaLabel: "About",
       hideOnMobile: true,
       items: [
-        { label: "Close Window", disabled: !activeId, onSelect: onCloseTop },
-        { label: "Close All", disabled: !hasWindows, onSelect: onCloseAll },
+        { kind: "info", label: "This is Oliver's engineering portfolio." },
+        { kind: "info", label: "There's a little bit of structural engineering, geotechnical engineering and some other cool stuff." },
       ],
     },
     {
       id: "window",
-      label: "Window",
-      ariaLabel: "Window",
+      label: "Skills",
+      ariaLabel: "Skills",
       items: [
-        { label: "Minimize Window", shortcut: "Alt+Shift+M", disabled: !activeId, onSelect: onMinimize },
-        ...(!isMobile ? [{ label: "Maximize / Restore", disabled: !activeId, onSelect: onToggleMaximize }] : []),
-        { label: "Next Window", shortcut: "Alt+`", disabled: !windows.some((win) => !win.minimized), onSelect: () => onCycle(1) },
-        { label: "Previous Window", shortcut: "Alt+Shift+`", disabled: !windows.some((win) => !win.minimized), onSelect: () => onCycle(-1) },
-        { label: "Show Desktop", shortcut: "Alt+Shift+D", disabled: !hasWindows, onSelect: onShowDesktop },
-        ...windows.map((win) => ({
-          label: `${win.id === activeId ? "✓ " : ""}${win.title}${win.minimized ? " (minimized)" : ""}`,
-          onSelect: () => onActivate(win.id),
-        })),
+        { kind: "heading", label: "Capabilities" },
+        ...site.capabilities.map((label) => ({ kind: "info" as const, label, bullet: true })),
       ],
     },
     {
       id: "view",
-      label: "View",
-      ariaLabel: "View",
+      label: "Contact",
+      ariaLabel: "Contact",
       hideOnMobile: true,
       items: [
-        { label: "Clean Up Windows", disabled: !hasWindows, onSelect: onCleanUp },
+        { kind: "heading", label: "Get in touch" },
+        { kind: "link", label: site.contact.email, href: `mailto:${site.contact.email}` },
+        { kind: "link", label: site.contact.phone, href: site.contact.phoneHref, button: true },
+        { kind: "link", label: "LinkedIn", href: site.contact.linkedin, button: true, target: "_blank" },
+        { kind: "info", label: site.location },
       ],
     },
   ];
@@ -184,7 +162,7 @@ export function MenuBar({
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const items = enabledItems(rootRef.current);
-      const at = items.indexOf(document.activeElement as HTMLButtonElement);
+      const at = items.indexOf(document.activeElement as HTMLElement);
       const next =
         (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items[next]?.focus();
@@ -262,26 +240,54 @@ export function MenuBar({
               >
                 {menu.items.map((item) => (
                   <li key={item.label} role="none">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      aria-label={item.label}
-                      disabled={item.disabled}
-                      tabIndex={-1}
-                      onClick={() => {
-                        setOpenId(null);
-                        // Keep the roving tab stop in sync: the menu may have
-                        // been reached by hover-slide from another trigger.
-                        setTabStop(index);
-                        triggerRefs.current[index]?.focus();
-                        item.onSelect();
-                      }}
-                      onKeyDown={(e) => onItemKeyDown(e, index)}
-                      className={`flex w-full items-center justify-between gap-4 px-4 py-1 text-left text-chrome-ink enabled:hover:bg-select enabled:hover:text-white disabled:text-chrome-dim ${focusRing}`}
-                    >
-                      <span>{item.label}</span>
-                      {item.shortcut && <kbd className="whitespace-nowrap text-xs">{item.shortcut}</kbd>}
-                    </button>
+                    {"kind" in item ? (
+                      item.kind === "heading" ? (
+                        <p className="px-4 pb-1 pt-2 font-pixel text-sm text-chrome-ink">{item.label}</p>
+                      ) : item.kind === "link" ? (
+                        <a
+                          href={item.href}
+                          role="menuitem"
+                          target={item.target}
+                          rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+                          onClick={() => {
+                            setOpenId(null);
+                            setTabStop(index);
+                          }}
+                          onKeyDown={(e) => onItemKeyDown(e, index)}
+                          className={item.button
+                            ? `mx-4 my-1 flex w-fit border border-outline bg-chrome px-2 py-1 text-chrome-ink bevel-out hover:bg-select hover:text-white ${focusRing}`
+                            : `mx-4 my-1 block break-all underline text-chrome-ink ${focusRing}`}
+                        >
+                          {item.label}
+                        </a>
+                      ) : (
+                        <p className="flex gap-2 px-4 py-1 text-chrome-ink">
+                          {item.bullet && <span aria-hidden>•</span>}
+                          <span>{item.label}</span>
+                        </p>
+                      )
+                    ) : (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        aria-label={item.label}
+                        disabled={item.disabled}
+                        tabIndex={-1}
+                        onClick={() => {
+                          setOpenId(null);
+                          // Keep the roving tab stop in sync: the menu may have
+                          // been reached by hover-slide from another trigger.
+                          setTabStop(index);
+                          triggerRefs.current[index]?.focus();
+                          item.onSelect();
+                        }}
+                        onKeyDown={(e) => onItemKeyDown(e, index)}
+                        className={`flex w-full items-center justify-between gap-4 px-4 py-1 text-left text-chrome-ink enabled:hover:bg-select enabled:hover:text-white disabled:text-chrome-dim ${focusRing}`}
+                      >
+                        <span>{item.label}</span>
+                        {item.shortcut && <kbd className="whitespace-nowrap text-xs">{item.shortcut}</kbd>}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

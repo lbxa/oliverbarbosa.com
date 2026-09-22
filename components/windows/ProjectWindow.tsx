@@ -25,6 +25,7 @@ export function ProjectWindow({ project, onOpenCad }: { project: Project; onOpen
           </div>
         </section>
       )}
+      <ProjectGallery images={project.images} title={project.shortTitle} />
       {project.sections.map((section) => (
         <section key={section.title}>
           <h3 className="mb-2 font-pixel text-lg">{section.title}</h3>
@@ -33,7 +34,6 @@ export function ProjectWindow({ project, onOpenCad }: { project: Project; onOpen
           </ul>
         </section>
       ))}
-      <ProjectGallery images={project.images} title={project.shortTitle} />
     </article>
   );
 }

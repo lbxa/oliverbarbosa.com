@@ -23,6 +23,7 @@ import { projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { bridgeFile } from "@/content/cad";
 import { desktopReducer, initialDesktopState } from "./desktopReducer";
+import type { InitialWindow } from "./WindowServer";
 import { useIconDrag } from "./useIconDrag";
 import { useMarquee } from "./useMarquee";
 import { useIsMobile } from "./useIsMobile";
@@ -116,7 +117,7 @@ function viewport(): Viewport {
   return { width: window.innerWidth, height: window.innerHeight };
 }
 
-export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcome" | "not-found" }) {
+export function Desktop({ initialWindow = null }: { initialWindow?: InitialWindow }) {
   const [state, dispatch] = useReducer(desktopReducer, initialWindow, initialDesktopState);
   const rootRef = useRef<HTMLElement | null>(null);
   const focus = useDesktopFocus(rootRef, state.activeId, dispatch);
@@ -235,20 +236,6 @@ export function Desktop({ initialWindow = "welcome" }: { initialWindow?: "welcom
       </ContextMenu>
       <MenuBar
         siteName={site.shortName}
-        hasWindows={state.order.length > 0}
-        activeId={focusedId}
-        windows={Object.values(state.windows).map((win) => ({ id: win.id, title: titleOf(win), minimized: win.minimized }))}
-        onActivate={(id) => dispatch({ type: "FOCUS", id })}
-        onMinimize={() => { if (focusedId) dispatch({ type: "MINIMIZE", id: focusedId }); }}
-        onToggleMaximize={() => { if (focusedId) dispatch({ type: "TOGGLE_MAXIMIZE", id: focusedId, viewport: viewport() }); }}
-        onCycle={(direction) => dispatch({ type: "CYCLE", direction })}
-        onShowDesktop={() => dispatch({ type: "SHOW_DESKTOP" })}
-        onAbout={() => open("about")}
-        onCloseTop={() => {
-          if (focusedId) dispatch({ type: "CLOSE", id: focusedId });
-        }}
-        onCloseAll={() => dispatch({ type: "CLOSE_ALL" })}
-        onCleanUp={() => dispatch({ type: "CLEAN_UP", viewport: viewport() })}
       />
       {/* Icons are `position: fixed` once dragged (see useIconDrag), so they
           escape this box entirely; `pointer-events-none` keeps the now-empty
@@ -378,14 +365,7 @@ function contentOf(
   open: (kind: WindowKind, projectId?: string) => void,
 ) {
   if (win.kind === "not-found") return <NotFoundWindow />;
-  if (win.kind === "welcome") {
-    return (
-      <WelcomeWindow
-        onBrowse={() => open("project", projects[0].id)}
-        onAbout={() => open("about")}
-      />
-    );
-  }
+  if (win.kind === "welcome") return <WelcomeWindow />;
   if (win.kind === "about") return <AboutWindow />;
   if (win.kind === "cad") return <CadWindow />;
   const project = projects.find((p) => p.id === win.projectId);

@@ -3,6 +3,7 @@ import { MENU_BAR_H } from "./geometry";
 import {
   ICON_BOOT_STYLE_ID,
   ICON_EDGE_GAP,
+  DEFAULT_ICON_POSITIONS,
   iconLayoutBootScript,
   clampIconPosition,
   clampPositions,
@@ -21,6 +22,17 @@ const MIN_X = ICON_EDGE_GAP;
 const MIN_Y = MENU_BAR_H + ICON_EDGE_GAP;
 const MAX_X = vp.width - size.w - ICON_EDGE_GAP;
 const MAX_Y = vp.height - size.h - ICON_EDGE_GAP;
+
+test("authored desktop layout keeps every current icon positioned", () => {
+  expect(DEFAULT_ICON_POSITIONS).toEqual({
+    "parramatta-light-rail": { x: 8, y: 36 },
+    "olivers-bridge": { x: 100, y: 39 },
+    "revit-designs": { x: 196, y: 39 },
+    "morphing-airfoil": { x: 288, y: 38 },
+    "bridge-cad": { x: 101, y: 119 },
+    welcome: { x: 321, y: 374 },
+  });
+});
 
 describe("clampIconPosition", () => {
   test("leaves an in-bounds position untouched, at whatever sub-grid offset", () => {
@@ -185,6 +197,7 @@ describe("iconLayoutBootScript", () => {
     for (const prop of ["position:fixed", "left:0", "top:0", "margin:0"]) {
       expect(out?.css).toContain(prop);
     }
+    expect(out?.css).toContain("!important");
   });
 
   test("does nothing on mobile, where icons stay in grid flow", () => {

@@ -17,6 +17,7 @@ import type { WindowServer as DesktopState } from "./WindowServer";
 import type { Rect, Viewport } from "./types";
 
 const vp: Viewport = { width: 1280, height: 800 };
+const withWelcome = () => initialDesktopState("welcome");
 
 function openProject(state: DesktopState, projectId: string): DesktopState {
   return desktopReducer(state, {
@@ -88,7 +89,7 @@ describe("cascadeRect", () => {
 describe("desktopReducer", () => {
   test("opening the CAD file reuses and restores its application window", () => {
     const action = { type: "OPEN", kind: "cad", size: { w: 880, h: 600 }, viewport: vp } as const;
-    const opened = desktopReducer(initialDesktopState(), action);
+    const opened = desktopReducer(withWelcome(), action);
     const collapsed = desktopReducer(opened, { type: "TOGGLE_COLLAPSE", id: "cad" });
     const focusedElsewhere = desktopReducer(collapsed, { type: "FOCUS", id: "welcome" });
     const reopened = desktopReducer(focusedElsewhere, action);
@@ -98,23 +99,21 @@ describe("desktopReducer", () => {
     expect(collapsed.windows.cad.collapsed).toBe(true);
   });
 
-  test("initial state has the welcome window open, centered, focused", () => {
+  test("initial state is a clean desktop with no open windows", () => {
     const s = initialDesktopState();
-    expect(s.order).toEqual(["welcome"]);
-    expect(s.windows.welcome.placement).toEqual({
-      mode: "centered",
-      size: { w: 440, h: 500 },
-    });
+    expect(s.order).toEqual([]);
+    expect(s.windows).toEqual({});
+    expect(s.activeId).toBeNull();
   });
 
   test("OPEN adds a rect-placed window on top", () => {
-    const s = openProject(initialDesktopState(), "aurora");
+    const s = openProject(withWelcome(), "aurora");
     expect(s.order).toEqual(["welcome", "project:aurora"]);
     expect(s.windows["project:aurora"].placement.mode).toBe("rect");
   });
 
   test("OPEN of an already-open window focuses it instead of duplicating", () => {
-    let s = openProject(initialDesktopState(), "aurora");
+    let s = openProject(withWelcome(), "aurora");
     s = openProject(s, "meridian");
     s = openProject(s, "aurora");
     expect(s.order).toEqual(["welcome", "project:meridian", "project:aurora"]);
@@ -122,27 +121,27 @@ describe("desktopReducer", () => {
   });
 
   test("FOCUS moves a window to the top; unknown ids are a no-op", () => {
-    let s = openProject(initialDesktopState(), "aurora");
+    let s = openProject(withWelcome(), "aurora");
     s = desktopReducer(s, { type: "FOCUS", id: "welcome" });
     expect(s.order).toEqual(["project:aurora", "welcome"]);
     expect(desktopReducer(s, { type: "FOCUS", id: "nope" })).toBe(s);
   });
 
   test("CLOSE removes only the closed window", () => {
-    let s = openProject(initialDesktopState(), "aurora");
+    let s = openProject(withWelcome(), "aurora");
     s = desktopReducer(s, { type: "CLOSE", id: "welcome" });
     expect(s.order).toEqual(["project:aurora"]);
     expect(s.windows.welcome).toBeUndefined();
   });
 
   test("CLOSE_ALL empties the desktop", () => {
-    const s = desktopReducer(openProject(initialDesktopState(), "aurora"), { type: "CLOSE_ALL" });
+    const s = desktopReducer(openProject(withWelcome(), "aurora"), { type: "CLOSE_ALL" });
     expect(s.order).toEqual([]);
     expect(Object.keys(s.windows)).toHaveLength(0);
   });
 
   test("SET_RECT clamps the committed rect", () => {
-    let s = openProject(initialDesktopState(), "aurora");
+    let s = openProject(withWelcome(), "aurora");
     s = desktopReducer(s, {
       type: "SET_RECT",
       id: "project:aurora",
@@ -153,7 +152,7 @@ describe("desktopReducer", () => {
   });
 
   test("TOGGLE_COLLAPSE flips the shade", () => {
-    let s = initialDesktopState();
+    let s = withWelcome();
     s = desktopReducer(s, { type: "TOGGLE_COLLAPSE", id: "welcome" });
     expect(s.windows.welcome.collapsed).toBe(true);
     s = desktopReducer(s, { type: "TOGGLE_COLLAPSE", id: "welcome" });
@@ -161,7 +160,7 @@ describe("desktopReducer", () => {
   });
 
   test("CLEAN_UP re-cascades every window (centered ones become rects)", () => {
-    let s = openProject(initialDesktopState(), "aurora");
+    let s = openProject(withWelcome(), "aurora");
     s = desktopReducer(s, { type: "CLEAN_UP", viewport: vp });
     expect(s.windows.welcome.placement.mode).toBe("rect");
     const welcome = rectOf(s, "welcome");
@@ -170,7 +169,7 @@ describe("desktopReducer", () => {
   });
 
   test("CLAMP_ALL clamps rect windows and leaves centered ones alone", () => {
-    let s = openProject(initialDesktopState(), "aurora");
+    let s = openProject(withWelcome(), "aurora");
     const small: Viewport = { width: 500, height: 400 };
     s = desktopReducer(s, { type: "CLAMP_ALL", viewport: small });
     expect(s.windows.welcome.placement.mode).toBe("centered");
@@ -213,7 +212,7 @@ test("a missing route starts with only the centered 404 window", () => {
 });
 
 test("rotating from portrait to landscape keeps the CAD controls and footer on screen", () => {
-  let state = desktopReducer(initialDesktopState(), {
+  let state = desktopReducer(withWelcome(), {
     type: "OPEN", kind: "cad", size: { w: 880, h: 600 }, viewport: { width: 1200, height: 900 },
   });
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {

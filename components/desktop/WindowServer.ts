@@ -1,6 +1,8 @@
 import { cascadeRect, clampRect, containRect, windowId, workAreaRect } from "./geometry";
 import type { DesktopAction, Placement, Size, Viewport, WindowState } from "./types";
 
+export type InitialWindow = "welcome" | "not-found" | null;
+
 /** Immutable owner of live window identity, stacking, activation and placement. */
 export class WindowServer {
   private constructor(
@@ -9,7 +11,9 @@ export class WindowServer {
     readonly activeId: string | null,
   ) {}
 
-  static start(initialWindow: "welcome" | "not-found" = "welcome"): WindowServer {
+  static start(initialWindow: InitialWindow = "welcome"): WindowServer {
+    if (initialWindow === null) return new WindowServer({}, [], null);
+
     const win: WindowState = {
       id: initialWindow,
       kind: initialWindow,

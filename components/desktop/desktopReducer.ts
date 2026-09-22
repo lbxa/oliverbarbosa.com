@@ -1,7 +1,8 @@
 import { WindowServer } from "./WindowServer";
+import type { InitialWindow } from "./WindowServer";
 import type { DesktopAction } from "./types";
 
-export function initialDesktopState(initialWindow: "welcome" | "not-found" = "welcome"): WindowServer {
+export function initialDesktopState(initialWindow: InitialWindow = null): WindowServer {
   return WindowServer.start(initialWindow);
 }
 

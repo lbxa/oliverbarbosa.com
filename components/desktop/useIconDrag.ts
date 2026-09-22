@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   ICON_BOOT_STYLE_ID,
+  DEFAULT_ICON_POSITIONS,
   clampPositions,
   moveIcons,
   clearStoredLayout,
@@ -62,9 +63,9 @@ function pinNode(el: HTMLElement, p: Point) {
 }
 
 type IconDragApi = {
-  /** True once icons have been moved off their default column. */
+  /** True when an icon arrangement is active. */
   isArranged: boolean;
-  /** Return every icon to the default column and forget the saved layout. */
+  /** Return every icon to the authored arrangement and forget the saved layout. */
   resetLayout: () => void;
   /** Inline style for an icon; undefined while icons are still in flow. */
   positionOf: (id: string) => CSSProperties | undefined;
@@ -73,8 +74,8 @@ type IconDragApi = {
 };
 
 /**
- * macOS-style free-form icon dragging: icons land wherever they are dropped,
- * with no grid snapping, and a multi-selection travels together.
+ * macOS-style free-form icon dragging: icons begin in the authored arrangement,
+ * land wherever they are dropped, and never snap to a grid.
  *
  * Movement is written straight to the DOM each animation frame (zero React
  * renders mid-drag) and committed once on release, matching useWindowGestures.
@@ -86,7 +87,7 @@ export function useIconDrag(
   iconEls: ReadonlyMap<string, HTMLButtonElement>,
   selected: ReadonlySet<string>,
 ): IconDragApi {
-  const [layout, setLayout] = useState<IconLayout>({ mode: "flow" });
+  const [layout, setLayout] = useState<IconLayout>({ mode: "free", positions: DEFAULT_ICON_POSITIONS });
   const active = useRef(false);
   const cancelActive = useRef<(() => void) | null>(null);
   useEffect(() => () => cancelActive.current?.(), [enabled]);
@@ -110,7 +111,7 @@ export function useIconDrag(
   // Reading storage during render would desync hydration — the prerendered HTML
   // knows nothing about sessionStorage — so this waits for an effect. Pinning
   // the nodes by hand here, before the browser paints, is what stops the icons
-  // flashing at their default column positions for a frame on every reload.
+  // flashing at their authored positions for a frame on every reload.
   // React takes ownership on the next frame; `freeStyle` writes exactly the
   // properties `pinNode` did, so that handover is seamless.
   useIsomorphicLayoutEffect(() => {
@@ -124,11 +125,11 @@ export function useIconDrag(
     }
     const stored = readStoredLayout([...iconEls.keys()]);
     const size = measureIcon(iconEls);
-    if (!stored || !size) {
+    if (!size) {
       boot?.remove();
       return;
     }
-    const positions = clampPositions(stored, size, viewport());
+    const positions = clampPositions(stored ?? DEFAULT_ICON_POSITIONS, size, viewport());
     // Pin first, then drop the stylesheet: the inline styles already cover
     // every property it set, so there is no frame where neither applies.
     for (const [id, el] of iconEls) {
@@ -310,9 +311,7 @@ export function useIconDrag(
     isArranged: layout.mode === "free",
     resetLayout: () => {
       cancelActive.current?.();
-      // Dropping back to flow makes React remove the inline styles it owns, so
-      // the icons fall back into the CSS column with no extra bookkeeping.
-      setLayout({ mode: "flow" });
+      setLayout({ mode: "free", positions: DEFAULT_ICON_POSITIONS });
       clearStoredLayout();
     },
     positionOf: (id) =>

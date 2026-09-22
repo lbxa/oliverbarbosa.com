@@ -29,7 +29,7 @@ export const projects: readonly Project[] = [
     "id": "parramatta-light-rail",
     "shortTitle": "Light Rail Yard",
     "title": "Contaminated Parramatta Light Rail Yard Solution",
-    "tagline": "Environmental and civil design",
+    "tagline": "Geotechnical processes",
     "sections": [
       {
         "title": "What",

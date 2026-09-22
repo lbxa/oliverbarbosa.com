@@ -1,37 +1,36 @@
 import { getImageProps } from "next/image";
-import { RetroButton } from "@/components/chrome/RetroButton";
 import { site } from "@/content/site";
 
-type WelcomeWindowProps = {
-  onBrowse: () => void;
-  onAbout: () => void;
-};
-
-export function WelcomeWindow({ onBrowse, onAbout }: WelcomeWindowProps) {
+export function WelcomeWindow() {
   const { props: previewImage } = getImageProps({
     ...site.previewImage,
     loading: "eager",
     fetchPriority: "high",
-    sizes: "192px",
+    sizes: "(max-width: 640px) 100vw, 112px",
   });
   return (
     <div className="flex flex-col gap-3 p-4 font-sans text-sm leading-relaxed">
       <h2 className="border-b border-outline/20 pb-2 font-pixel text-xl">
         {site.welcome.heading}
       </h2>
-      {/* Next supplies responsive URLs; this static preview needs no image state. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        {...previewImage}
-        alt={previewImage.alt}
-        className="h-36 w-full border border-outline/20 bg-chrome/20 object-contain"
-      />
-      {site.welcome.paragraphs.map((p) => (
-        <p key={p}>{p}</p>
-      ))}
-      <div className="mt-1 flex gap-2">
-        <RetroButton onClick={onBrowse}>Open a project</RetroButton>
-        <RetroButton onClick={onAbout}>About &amp; Contact</RetroButton>
+      <div className="flex items-start gap-4 max-sm:flex-col">
+        {/* Next supplies responsive URLs; this static preview needs no image state. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          {...previewImage}
+          alt={previewImage.alt}
+          className="h-48 w-28 shrink-0 object-cover max-sm:h-56 max-sm:w-full"
+        />
+        <div className="flex min-w-0 flex-col gap-3">
+          {site.welcome.paragraphs.map((paragraph) => {
+            const [before, after] = paragraph.split(site.welcome.emphasis);
+            return (
+              <p key={paragraph}>
+                {after === undefined ? paragraph : <>{before}<strong>{site.welcome.emphasis}</strong>{after}</>}
+              </p>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

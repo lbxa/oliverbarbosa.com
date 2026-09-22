@@ -3,16 +3,23 @@ import type { Point, Size, Viewport } from "./types";
 
 export type IconPositions = Record<string, Point>;
 
+/** The authored desktop arrangement, measured from Oliver's chosen layout. */
+export const DEFAULT_ICON_POSITIONS: IconPositions = {
+  "parramatta-light-rail": { x: 8, y: 36 },
+  "olivers-bridge": { x: 100, y: 39 },
+  "revit-designs": { x: 196, y: 39 },
+  "morphing-airfoil": { x: 288, y: 38 },
+  "bridge-cad": { x: 101, y: 119 },
+  welcome: { x: 321, y: 374 },
+};
+
 /**
- * Desktop icons start in normal document flow — a CSS column on desktop, a
- * grid on mobile — so the static HTML is correct at every viewport with no
- * JavaScript and no layout shift. This mirrors `Placement` for windows in
- * ./types.
+ * Desktop icons use the authored free-form layout on desktop and a grid on
+ * mobile. The client keeps a visitor's later arrangement separate from this
+ * site-wide default. This mirrors `Placement` for windows in ./types.
  *
- * The first real drag snapshots every icon's measured position and switches
- * the whole set to `free` at once. Converting only the dragged icon would pull
- * it out of the flex column and let the remaining icons reflow upward from
- * under the pointer.
+ * The first real drag snapshots every icon's measured position. This keeps a
+ * multi-selection rigid while it moves and preserves the visitor's layout.
  */
 export type IconLayout =
   | { mode: "flow" }
@@ -196,7 +203,7 @@ var c="";for(var k in p){
 if(!/^[A-Za-z0-9_-]+$/.test(k))continue;
 var v=p[k];if(!v||typeof v.x!=="number"||typeof v.y!=="number")continue;
 if(!isFinite(v.x)||!isFinite(v.y))continue;
-c+='[data-icon="'+k+'"]{position:fixed;left:0;top:0;margin:0;transform:translate3d('+v.x+'px,'+v.y+'px,0)}';}
+c+='[data-icon="'+k+'"]{position:fixed!important;left:0!important;top:0!important;margin:0!important;transform:translate3d('+v.x+'px,'+v.y+'px,0)!important}';}
 if(!c)return;var s=document.createElement("style");
 s.id=${JSON.stringify(ICON_BOOT_STYLE_ID)};s.textContent=c;document.head.appendChild(s);
 }catch(e){}})();`;

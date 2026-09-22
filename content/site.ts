@@ -33,19 +33,20 @@ export const site = {
     "morphing airfoil",
   ],
   previewImage: {
-    src: "/assets/portfolio-collage.jpg",
-    alt: "Collage of Oliver Chu Barbosa portfolio project images",
-    width: 1400,
-    height: 1050,
+    src: "/assets/oliver-chu-barbosa.jpg",
+    alt: "Portrait of Oliver Chu Barbosa in a suit",
+    width: 937,
+    height: 1535,
   },
   themeColor: "#2557b8",
   backgroundColor: "#cfe4f6",
   welcome: {
     title: "Read Me",
     heading: "Practical design. Modelling. Analysis.",
+    emphasis: "Clarity doesn't come from thinking, it comes from doing",
     paragraphs: [
-      "I'm Oliver Chu Barbosa, an undergraduate civil engineering student at UNSW. Clarity doesn't come from the thinking, it comes from doing.",
-      "Open a project folder to explore the drawings, models, and results. Drag and resize windows to compare projects, or tap a folder on your phone.",
+      "Hey, my name is Oliver Chu Barbosa, but you can call me Oli. I am currently an undergraduate at UNSW studying civil engineering. Civil engineering has taught me a lot, ranging from structural design to working as part of a team. However, I am aware that there is always something to learn and that humility is always the way. Uni teaches you a lot, but it will only teach you so much.",
+      "I learnt many important things outside of uni, whether that's from pursuing jobs, hobbies, or projects. An important lesson I learnt outside of uni was: Clarity doesn't come from thinking, it comes from doing. To me, that applies to any aspect of life. If that resonates with you, check out my projects as they resemble the principles that I hold.",
     ],
   },
   about: {

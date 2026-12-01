@@ -118,6 +118,22 @@ CAD regressions against a running development server.
 
 ## Deployment
 
-`wrangler.jsonc` targets the `oliverbarbosa` Worker and `oliverbarbosa.com`, serving `out/` as static assets. After authenticating with Cloudflare, publish with `bun run deploy`. No database, server runtime, or application environment variables are required.
+`wrangler.jsonc` targets the `oliverbarbosa` Worker, serving `out/` as static assets. The `oliverbarbosa.com` custom domain is managed in the Cloudflare dashboard, so do not add a `routes` entry unless the deployment identity has explicit Workers Routes / Custom Domain write access. Keep `workers_dev: false` so publishing does not expose a separate workers.dev endpoint.
+
+After authenticating with Cloudflare, deploy from the configured account with:
+
+```sh
+bun x next build --webpack
+bun x wrangler deploy --dry-run
+bun x wrangler deploy
+```
+
+The Webpack build is intentional: the default Turbopack production build can fail in this local environment while binding its internal port. Cloudflare static assets are limited to 25 MiB per file, so compress large PDFs and GLBs and provide oversized source drawings as ZIP downloads before publishing. No database, server runtime, or application environment variables are required.
 
 Before publishing, check project opening, drag/resize, mobile navigation, every gallery image and legend, keyboard opening and Escape closing, and contact links.
+
+## Changelog
+
+### 2026-12-02
+
+- Cloudflare deployments pin the portfolio Worker account in `wrangler.jsonc`, preserve the dashboard-managed custom domain, build with Webpack, and keep every uploaded asset at or below Cloudflare's 25 MiB limit; these safeguards prevent failed or misdirected production updates.

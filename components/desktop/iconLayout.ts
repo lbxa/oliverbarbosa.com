@@ -9,7 +9,6 @@ export const DEFAULT_ICON_POSITIONS: IconPositions = {
   "olivers-bridge": { x: 100, y: 39 },
   "revit-designs": { x: 196, y: 39 },
   "morphing-airfoil": { x: 288, y: 38 },
-  "bridge-cad": { x: 101, y: 119 },
   welcome: { x: 321, y: 374 },
 };
 

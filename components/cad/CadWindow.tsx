@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, Hand, Maximize, Orbit, ZoomIn, ZoomOut } from "lucide-react";
 import { RetroButton, RetroLink } from "@/components/chrome/RetroButton";
-import { bridgeFile } from "@/content/cad";
+import type { CadFile } from "@/content/cad";
 import { CadViewport, type CadStatus } from "./CadViewport";
 import type { CadModelFormat } from "./CadModel";
 import { viewDirections, type CadPoint, type StandardView } from "./coordinates";
@@ -19,12 +19,13 @@ const commands = [
   { label: "Toggle wireframe", key: "w", shortcut: "W" },
 ] as const;
 
-export default function CadWindow() {
+export default function CadWindow({ file }: { file: CadFile }) {
   const [revision, setRevision] = useState(0);
   const [format, setFormat] = useState<CadModelFormat>("glb");
   return (
     <CadDocument
-      key={`${format}:${revision}`}
+      key={`${file.id}:${format}:${revision}`}
+      file={file}
       format={format}
       restoreFocus={revision > 0}
       onFormat={(next) => { setFormat(next); setRevision((value) => value + 1); }}
@@ -33,7 +34,8 @@ export default function CadWindow() {
   );
 }
 
-function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
+function CadDocument({ file, format, restoreFocus, onFormat, onRetry }: {
+  file: CadFile;
   format: CadModelFormat;
   restoreFocus: boolean;
   onFormat: (format: CadModelFormat) => void;
@@ -56,7 +58,12 @@ function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
     try {
       scene = new CadViewport(container.current, setStatus, setPoint);
       viewport.current = scene;
-      void scene.load(bridgeFile.models[format]);
+      const source = file.models[format];
+      if (!source) {
+        setStatus({ kind: "error", message: `${format.toUpperCase()} is not available for ${file.name}.` });
+        return;
+      }
+      void scene.load(source);
     } catch (error) {
       console.error("CAD viewer initialization failed", error);
       // This reports an external WebGL failure, not state derived from props.
@@ -68,7 +75,7 @@ function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
       viewport.current = null;
       scene.dispose();
     };
-  }, [format, restoreFocus]);
+  }, [file, format, restoreFocus]);
 
   const ready = status.kind === "ready";
   const switchMode = (next: "orbit" | "pan") => {
@@ -102,11 +109,11 @@ function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
           ref={modelPicker}
           aria-label="Model format"
           value={format}
-          onChange={(event) => onFormat(event.target.value === "glb" ? "glb" : "wrl")}
+          onChange={(event) => onFormat(event.target.value === "wrl" ? "wrl" : "glb")}
           className="h-7 max-w-36 border border-outline bg-chrome px-1 font-pixel text-[13px] focus-visible:outline-2 focus-visible:outline-select"
         >
           <option value="glb">GLB · detailed</option>
-          <option value="wrl">WRL · legacy</option>
+          {file.models.wrl && <option value="wrl">WRL · legacy</option>}
         </select>
         <Menu.Root>
           <Menu.Trigger render={<RetroButton />}>
@@ -165,7 +172,7 @@ function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
         </select>
         <RetroButton disabled={!ready} aria-pressed={grid} onClick={toggleGrid} title="Toggle grid (G)">Grid</RetroButton>
         <RetroButton disabled={!ready} aria-pressed={wireframe} onClick={toggleWireframe} title="Toggle wireframe (W)">Wireframe</RetroButton>
-        <RetroLink href={bridgeFile.source} download className="ml-auto">DXF ↓</RetroLink>
+        <RetroLink href={file.source} download className="ml-auto">DXF ↓</RetroLink>
       </div>
       <div className="relative min-h-0 flex-1 overflow-hidden bg-[#f0f2f3]">
         <div
@@ -182,18 +189,18 @@ function CadDocument({ format, restoreFocus, onFormat, onRetry }: {
             }
           }}
         />
-        {status.kind === "loading" && <p role="status" className="absolute inset-0 flex items-center justify-center bg-[#f0f2f3] px-4 text-center font-pixel text-sm">Opening {format.toUpperCase()} bridge model…</p>}
+        {status.kind === "loading" && <p role="status" className="absolute inset-0 flex items-center justify-center bg-[#f0f2f3] px-4 text-center font-pixel text-sm">Opening {file.name}…</p>}
         {status.kind === "error" && (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#f0f2f3] p-5 text-center text-sm">
             <p className="max-w-sm">{status.message}</p>
             <RetroButton onClick={onRetry}>Reload viewer</RetroButton>
-            {format === "glb" && <RetroButton onClick={() => onFormat("wrl")}>Open WRL version</RetroButton>}
+            {format === "glb" && file.models.wrl && <RetroButton onClick={() => onFormat("wrl")}>Open WRL version</RetroButton>}
           </div>
         )}
       </div>
       <div className="shrink-0 border-t border-outline py-1 pl-2 pr-7 font-pixel text-[12px]">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <span>{ready ? `${format.toUpperCase()} · ${status.meshes} ${format === "wrl" ? "solids" : "meshes"} · metres · Z up` : "Bridge CAD"}</span>
+          <span>{ready ? `${file.name} · ${format.toUpperCase()} · ${status.meshes} ${format === "wrl" ? "solids" : "meshes"} · metres · Z up` : file.name}</span>
           <span aria-label="Cursor coordinates" className="flex gap-3 font-mono text-[11px] tabular-nums">
             {(["x", "y", "z"] as const).map((axis) => (
               <span key={axis}><span className={axis === "x" ? "text-[#a33228]" : axis === "y" ? "text-[#28783d]" : "text-[#2557b8]"}>{axis.toUpperCase()}</span> {point ? point[axis].toFixed(2) : "—"}</span>

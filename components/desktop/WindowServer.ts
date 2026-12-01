@@ -34,11 +34,14 @@ export class WindowServer {
     if ("viewport" in action && !validViewport(action.viewport)) return this;
     switch (action.type) {
       case "OPEN": {
-        if (!validSize(action.size) || (action.kind === "project" && !action.projectId?.trim())) return this;
-        const id = windowId(action.kind, action.projectId);
+        if (!validSize(action.size)
+          || (action.kind === "project" && !action.projectId?.trim())
+          || (action.kind === "cad" && !action.cadId?.trim())) return this;
+        const resourceId = action.kind === "project" ? action.projectId : action.cadId;
+        const id = windowId(action.kind, resourceId);
         if (this.windows[id]) return this.activate(id, true);
         const win: WindowState = {
-          id, kind: action.kind, projectId: action.projectId,
+          id, kind: action.kind, projectId: action.projectId, cadId: action.cadId,
           placement: { mode: "rect", rect: cascadeRect(action.size, action.viewport, this.order.length) },
           collapsed: false, minimized: false, presentation: { mode: "normal" },
         };

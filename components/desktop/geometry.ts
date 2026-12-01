@@ -50,8 +50,8 @@ export function cascadeRect(size: Size, vp: Viewport, index: number): Rect {
   );
 }
 
-export function windowId(kind: WindowKind, projectId?: string): string {
-  return kind === "project" ? `project:${projectId}` : kind;
+export function windowId(kind: WindowKind, resourceId?: string): string {
+  return kind === "project" || kind === "cad" ? `${kind}:${resourceId}` : kind;
 }
 
 /** Normalize two drag points into a rect (the drag may go in any direction). */

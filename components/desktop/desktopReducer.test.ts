@@ -36,8 +36,9 @@ function rectOf(state: DesktopState, id: string): Rect {
 }
 
 describe("windowId", () => {
-  test("projects are namespaced, singletons are bare", () => {
+  test("projects and CAD files are namespaced, singletons are bare", () => {
     expect(windowId("project", "aurora")).toBe("project:aurora");
+    expect(windowId("cad", "bridge-concept-3")).toBe("cad:bridge-concept-3");
     expect(windowId("welcome")).toBe("welcome");
     expect(windowId("about")).toBe("about");
   });
@@ -87,16 +88,28 @@ describe("cascadeRect", () => {
 });
 
 describe("desktopReducer", () => {
-  test("opening the CAD file reuses and restores its application window", () => {
-    const action = { type: "OPEN", kind: "cad", size: { w: 880, h: 600 }, viewport: vp } as const;
+  test("opening a CAD concept reuses and restores its own application window", () => {
+    const action = { type: "OPEN", kind: "cad", cadId: "bridge-concept-1", size: { w: 880, h: 600 }, viewport: vp } as const;
     const opened = desktopReducer(withWelcome(), action);
-    const collapsed = desktopReducer(opened, { type: "TOGGLE_COLLAPSE", id: "cad" });
+    const collapsed = desktopReducer(opened, { type: "TOGGLE_COLLAPSE", id: "cad:bridge-concept-1" });
     const focusedElsewhere = desktopReducer(collapsed, { type: "FOCUS", id: "welcome" });
     const reopened = desktopReducer(focusedElsewhere, action);
-    expect(reopened.order).toEqual(["welcome", "cad"]);
-    expect(reopened.windows.cad.collapsed).toBe(false);
-    expect(reopened.windows.cad.placement).toEqual(opened.windows.cad.placement);
-    expect(collapsed.windows.cad.collapsed).toBe(true);
+    expect(reopened.order).toEqual(["welcome", "cad:bridge-concept-1"]);
+    expect(reopened.windows["cad:bridge-concept-1"].collapsed).toBe(false);
+    expect(reopened.windows["cad:bridge-concept-1"].placement).toEqual(opened.windows["cad:bridge-concept-1"].placement);
+    expect(collapsed.windows["cad:bridge-concept-1"].collapsed).toBe(true);
+  });
+
+  test("opening another CAD concept preserves the first concept window", () => {
+    const first = desktopReducer(withWelcome(), {
+      type: "OPEN", kind: "cad", cadId: "bridge-concept-1", size: { w: 880, h: 600 }, viewport: vp,
+    });
+    const both = desktopReducer(first, {
+      type: "OPEN", kind: "cad", cadId: "bridge-concept-3", size: { w: 880, h: 600 }, viewport: vp,
+    });
+    expect(both.order).toEqual(["welcome", "cad:bridge-concept-1", "cad:bridge-concept-3"]);
+    expect(both.windows["cad:bridge-concept-1"].cadId).toBe("bridge-concept-1");
+    expect(both.windows["cad:bridge-concept-3"].cadId).toBe("bridge-concept-3");
   });
 
   test("initial state is a clean desktop with no open windows", () => {
@@ -213,11 +226,11 @@ test("a missing route starts with only the centered 404 window", () => {
 
 test("rotating from portrait to landscape keeps the CAD controls and footer on screen", () => {
   let state = desktopReducer(withWelcome(), {
-    type: "OPEN", kind: "cad", size: { w: 880, h: 600 }, viewport: { width: 1200, height: 900 },
+    type: "OPEN", kind: "cad", cadId: "bridge-concept-1", size: { w: 880, h: 600 }, viewport: { width: 1200, height: 900 },
   });
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     state = desktopReducer(state, { type: "CLAMP_ALL", viewport });
-    const placement = state.windows.cad.placement;
+    const placement = state.windows["cad:bridge-concept-1"].placement;
     expect(placement.mode).toBe("rect");
     if (placement.mode !== "rect") throw new Error("CAD window must have explicit placement");
     expect(placement.rect.x).toBeGreaterThanOrEqual(0);

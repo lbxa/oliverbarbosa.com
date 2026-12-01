@@ -29,7 +29,6 @@ test("authored desktop layout keeps every current icon positioned", () => {
     "olivers-bridge": { x: 100, y: 39 },
     "revit-designs": { x: 196, y: 39 },
     "morphing-airfoil": { x: 288, y: 38 },
-    "bridge-cad": { x: 101, y: 119 },
     welcome: { x: 321, y: 374 },
   });
 });
@@ -179,11 +178,10 @@ const VALID = JSON.stringify({
 });
 
 describe("iconLayoutBootScript", () => {
-  test("restores the CAD desktop icon before hydration", async () => {
-    const { bridgeFile } = await import("../../content/cad");
-    const positions = { [bridgeFile.id]: { x: 200, y: 140 } };
-    expect(parseStoredLayout(JSON.stringify(positions), [bridgeFile.id])).toEqual(positions);
-    expect(runBootScript(JSON.stringify(positions))?.css).toContain(`[data-icon="${bridgeFile.id}"]`);
+  test("restores a saved desktop icon before hydration", () => {
+    const positions = { welcome: { x: 200, y: 140 } };
+    expect(parseStoredLayout(JSON.stringify(positions), ["welcome"])).toEqual(positions);
+    expect(runBootScript(JSON.stringify(positions))?.css).toContain('[data-icon="welcome"]');
   });
 
   test("injects one positioning rule per stored icon", () => {

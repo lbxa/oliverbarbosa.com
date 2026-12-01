@@ -3,7 +3,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { DesktopIcon } from "@/components/chrome/DesktopIcon";
-import { CadGlyph, DocGlyph, FolderGlyph } from "@/components/chrome/glyphs";
+import { DocGlyph, FolderGlyph } from "@/components/chrome/glyphs";
 import { MenuBar } from "@/components/chrome/MenuBar";
 import { WindowFrame } from "@/components/chrome/WindowFrame";
 import { Sky } from "@/components/sky/Sky";
@@ -21,7 +21,7 @@ import { WelcomeWindow } from "@/components/windows/WelcomeWindow";
 import { WindowContentBoundary } from "@/components/windows/WindowContentBoundary";
 import { projects } from "@/content/projects";
 import { site } from "@/content/site";
-import { bridgeFile } from "@/content/cad";
+import { bridgeFile, bridgeFiles } from "@/content/cad";
 import { desktopReducer, initialDesktopState } from "./desktopReducer";
 import type { InitialWindow } from "./WindowServer";
 import { useIconDrag } from "./useIconDrag";
@@ -147,12 +147,13 @@ export function Desktop({ initialWindow = null }: { initialWindow?: InitialWindo
     };
   }, []);
 
-  const open = (kind: WindowKind, projectId?: string) => {
+  const open = (kind: WindowKind, projectId?: string, cadId?: string) => {
     focus.rememberLauncher();
     dispatch({
       type: "OPEN",
       kind,
       projectId,
+      cadId,
       size:
         kind === "project"
           ? (projects.find((p) => p.id === projectId)?.windowSize ?? SIZES.project)
@@ -165,7 +166,6 @@ export function Desktop({ initialWindow = null }: { initialWindow?: InitialWindo
 
   const openIcon = (id: string) => {
     if (id === "welcome") open("welcome");
-    else if (id === bridgeFile.id) open("cad");
     else open("project", id);
   };
 
@@ -280,27 +280,6 @@ export function Desktop({ initialWindow = null }: { initialWindow?: InitialWindo
           );
         })}
         <IconContextMenu
-          iconId={bridgeFile.id}
-          label={bridgeFile.name}
-          selected={selected}
-          onSelectOnly={selectOnly}
-          onOpenIcons={openIcons}
-          onTidy={resetLayout}
-          tidyDisabled={!isArranged}
-        >
-          <DesktopIcon
-            iconId={bridgeFile.id}
-            label={bridgeFile.name}
-            fileLabel
-            glyph={<CadGlyph />}
-            selected={selected.has(bridgeFile.id)}
-            iconRef={registerIcon(bridgeFile.id)}
-            style={positionOf(bridgeFile.id)}
-            onPointerDown={onIconPointerDown(bridgeFile.id)}
-            onOpen={() => { selectOnly(bridgeFile.id); open("cad"); }}
-          />
-        </IconContextMenu>
-        <IconContextMenu
           iconId="welcome"
           label={site.welcome.title}
           selected={selected}
@@ -356,23 +335,26 @@ function titleOf(win: WindowState): string {
   if (win.kind === "not-found") return "404 — Page not found";
   if (win.kind === "welcome") return site.welcome.title;
   if (win.kind === "about") return site.about.title;
-  if (win.kind === "cad") return bridgeFile.title;
+  if (win.kind === "cad") return bridgeFiles.find((file) => file.id === win.cadId)?.title ?? "CAD";
   return projects.find((p) => p.id === win.projectId)?.shortTitle ?? "Untitled";
 }
 
 function contentOf(
   win: WindowState,
-  open: (kind: WindowKind, projectId?: string) => void,
+  open: (kind: WindowKind, projectId?: string, cadId?: string) => void,
 ) {
   if (win.kind === "not-found") return <NotFoundWindow />;
   if (win.kind === "welcome") return <WelcomeWindow />;
   if (win.kind === "about") return <AboutWindow />;
-  if (win.kind === "cad") return <CadWindow />;
+  if (win.kind === "cad") {
+    const file = bridgeFiles.find((candidate) => candidate.id === win.cadId);
+    return file ? <CadWindow file={file} /> : null;
+  }
   const project = projects.find((p) => p.id === win.projectId);
   return project ? (
     <ProjectWindow
       project={project}
-      onOpenCad={project.id === bridgeFile.projectId ? () => open("cad") : undefined}
+      onOpenCad={project.id === bridgeFile.projectId ? (file) => open("cad", undefined, file.id) : undefined}
     />
   ) : null;
 }

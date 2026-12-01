@@ -18,6 +18,7 @@ export type WindowState = Readonly<{
   id: string;
   kind: WindowKind;
   projectId?: string;
+  cadId?: string;
   placement: Placement;
   collapsed: boolean;
   minimized: boolean;
@@ -25,7 +26,7 @@ export type WindowState = Readonly<{
 }>;
 
 export type DesktopAction = Readonly<
-  | { type: "OPEN"; kind: WindowKind; projectId?: string; size: Size; viewport: Viewport }
+  | { type: "OPEN"; kind: WindowKind; projectId?: string; cadId?: string; size: Size; viewport: Viewport }
   | { type: "CLOSE"; id: string }
   | { type: "CLOSE_ALL" }
   | { type: "FOCUS"; id: string }

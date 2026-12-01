@@ -15,6 +15,11 @@ export type Project = {
   readonly shortTitle: string;
   readonly title: string;
   readonly tagline: string;
+  readonly report?: {
+    readonly title: string;
+    readonly description: string;
+    readonly url: string;
+  };
   readonly sections: readonly {
     readonly title: string;
     readonly items: readonly string[];
@@ -122,28 +127,38 @@ export const projects: readonly Project[] = [
     "shortTitle": "Samatha Riley Bridge",
     "title": "Samatha Riley Bridge",
     "tagline": "Structural design",
+    "report": {
+      "title": "Engineering Report",
+      "description": "85 Samantha Riley Drive Pedestrian Bridge Concept",
+      "url": "/assets/samantha-riley-bridge-engineering-report.pdf"
+    },
     "sections": [
       {
         "title": "What",
         "items": [
           "Identified a local location that needed a pedestrian bridge: 85 Samantha Riley Drive.",
           "Sketched initial pedestrian bridge designs on paper.",
-          "Developed an initial concept suited to the location, then designed a second concept that is safer and stronger."
+          "Developed an initial concept suited to the location, then designed a second concept that is safer and stronger.",
+          "Created renders for architectural designs.",
+          "Reached out to the Hills Shire for feedback and redesigned the bridge."
         ]
       },
       {
         "title": "How",
         "items": [
-          "Used Space Gass to design both bridge concepts.",
+          "Used SpaceGass to design both bridge concepts.",
           "Applied AS3600 and AS4100 for section design and the general structural design.",
-          "Generated Linear Static Analysis and Buckling Analysis."
+          "Generated Linear Static Analysis and Buckling Analysis.",
+          "Used Fusion 360 for architectural renders.",
+          "Communicated via email and call with Tony Napoli from the Hills Shire Council."
         ]
       },
       {
         "title": "Result",
         "items": [
           "Achieved structural stability with appropriate sections, including 200 × 26 EA and 400 × 16 SHS.",
-          "Conceptualised a needed pedestrian bridge for Samantha Riley Drive, where pedestrians currently have limited crossing options."
+          "Conceptualised a needed pedestrian bridge for Samantha Riley Drive, where pedestrians currently have limited crossing options.",
+          "Successfully created a concept pedestrian bridge with the guide of the local council."
         ]
       }
     ],
@@ -219,6 +234,54 @@ export const projects: readonly Project[] = [
         "alt": "Second structural concept for Samatha Riley Bridge",
         "width": 1753,
         "height": 856
+      },
+      {
+        "src": "/assets/olivers-bridge-render-site.png",
+        "alt": "Rendered pedestrian bridge at Samantha Riley Drive",
+        "width": 1672,
+        "height": 941
+      },
+      {
+        "src": "/assets/olivers-bridge-render-aerial.png",
+        "alt": "Aerial render of the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
+      },
+      {
+        "src": "/assets/olivers-bridge-render-ramp.png",
+        "alt": "Rendered ramp approach to the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
+      },
+      {
+        "src": "/assets/olivers-bridge-render-oculus.png",
+        "alt": "View through a circular opening in the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
+      },
+      {
+        "src": "/assets/olivers-bridge-render-interior.png",
+        "alt": "Interior render of the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
+      },
+      {
+        "src": "/assets/olivers-bridge-render-underdeck.png",
+        "alt": "Underside render of the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
+      },
+      {
+        "src": "/assets/olivers-bridge-render-aerial-duplicate.png",
+        "alt": "Aerial overview render of the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
+      },
+      {
+        "src": "/assets/olivers-bridge-render-portal.png",
+        "alt": "Portal view through the redesigned pedestrian bridge",
+        "width": 1520,
+        "height": 722
       }
     ],
     "windowSize": {

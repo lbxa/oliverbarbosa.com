@@ -2,10 +2,11 @@ import { expect, spyOn, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { Box3, Mesh, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Texture } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { bridgeFile } from "../../content/cad";
+import { bridgeConcept3File, bridgeFile } from "../../content/cad";
 import { CadModel } from "./CadModel";
 
 const asset = (format: "glb" | "wrl") => Bun.file(new URL(`../../public${bridgeFile.models[format].url}`, import.meta.url)).arrayBuffer();
+const concept3Asset = () => Bun.file(new URL(`../../public${bridgeConcept3File.models.glb.url}`, import.meta.url)).arrayBuffer();
 const meshes = (model: CadModel) => {
   const result: Mesh[] = [];
   model.root.traverse((child) => { if (child instanceof Mesh) result.push(child); });
@@ -63,6 +64,15 @@ test("GLB bridge aligns with the WRL's metre scale and Y-up viewer coordinates",
     wrl.setWireframe(false);
     expect(meshes(wrl).every((mesh) => mesh.children[0].visible)).toBe(true);
   } finally { glb.dispose(); wrl.dispose(); }
+});
+
+test("Concept 3 GLB contains renderable bridge geometry", async () => {
+  const model = await CadModel.parse(await concept3Asset(), bridgeConcept3File.models.glb);
+  try {
+    expect(model.stats.meshes).toBeGreaterThan(0);
+    expect(model.stats.triangles).toBeGreaterThan(0);
+    expect(model.bounds.isEmpty()).toBe(false);
+  } finally { model.dispose(); }
 });
 
 // Two nodes intentionally share one mesh, proving disposal does not double-release.

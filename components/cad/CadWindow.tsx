@@ -172,7 +172,7 @@ function CadDocument({ file, format, restoreFocus, onFormat, onRetry }: {
         </select>
         <RetroButton disabled={!ready} aria-pressed={grid} onClick={toggleGrid} title="Toggle grid (G)">Grid</RetroButton>
         <RetroButton disabled={!ready} aria-pressed={wireframe} onClick={toggleWireframe} title="Toggle wireframe (W)">Wireframe</RetroButton>
-        <RetroLink href={file.source} download className="ml-auto">DXF ↓</RetroLink>
+        <RetroLink href={file.source} download className="ml-auto">{file.sourceLabel} ↓</RetroLink>
       </div>
       <div className="relative min-h-0 flex-1 overflow-hidden bg-[#f0f2f3]">
         <div

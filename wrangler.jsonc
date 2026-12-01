@@ -5,11 +5,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "oliverbarbosa",
+  "account_id": "86eec9863a1aea1cd214947aaa4b8f33",
   "compatibility_date": "2026-08-26",
+  "workers_dev": false,
   "assets": {
     "directory": "./out",
     // Next emits out/404.html; serve it with HTTP 404 for unknown paths.
     "not_found_handling": "404-page"
-  },
-  "routes": [{ "pattern": "oliverbarbosa.com", "custom_domain": true }]
+  }
 }

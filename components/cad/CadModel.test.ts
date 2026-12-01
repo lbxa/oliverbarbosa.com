@@ -67,6 +67,7 @@ test("GLB bridge aligns with the WRL's metre scale and Y-up viewer coordinates",
 });
 
 test("Concept 3 GLB contains renderable bridge geometry", async () => {
+  expect(bridgeConcept3File.source).toBe("/assets/cad/olivers-bridge-concept-3.dxf.zip");
   const model = await CadModel.parse(await concept3Asset(), bridgeConcept3File.models.glb);
   try {
     expect(model.stats.meshes).toBeGreaterThan(0);

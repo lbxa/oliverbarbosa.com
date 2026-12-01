@@ -27,7 +27,7 @@ export function ProjectWindow({ project, onOpenCad }: { project: Project; onOpen
                   <div className="mt-2 flex flex-wrap gap-2">
                     <RetroButton onClick={() => onOpenCad(file)}>Open in CAD</RetroButton>
                     <RetroLink href={file.models.glb.url} download>Download GLB</RetroLink>
-                    <RetroLink href={file.source} download>Download DXF</RetroLink>
+                    <RetroLink href={file.source} download>{file.sourceLabel}</RetroLink>
                   </div>
                 </div>
               ))}

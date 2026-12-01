@@ -5,6 +5,7 @@ export type CadFile = Readonly<{
   projectId: string;
   name: string;
   source: string;
+  sourceLabel: string;
   title: string;
   models: Readonly<{ glb: CadModelSource; wrl?: CadModelSource }>;
 }>;
@@ -15,6 +16,7 @@ export const bridgeFile = {
   projectId: "olivers-bridge",
   name: "Concept 1",
   source: "/assets/cad/samatha-riley-bridge.dxf",
+  sourceLabel: "Download DXF",
   title: "Concept 1",
   models: {
     glb: {
@@ -34,7 +36,8 @@ export const bridgeConcept3File = {
   id: "bridge-concept-3",
   projectId: "olivers-bridge",
   name: "Concept 3",
-  source: "/assets/cad/olivers-bridge-concept-3.dxf",
+  source: "/assets/cad/olivers-bridge-concept-3.dxf.zip",
+  sourceLabel: "Download DXF (ZIP)",
   title: "Concept 3",
   models: {
     glb: {
